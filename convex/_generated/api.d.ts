@@ -19,6 +19,7 @@ import type * as lib_catalog from "../lib/catalog.js";
 import type * as lib_intakeLifecycle from "../lib/intakeLifecycle.js";
 import type * as lib_resolution from "../lib/resolution.js";
 import type * as lib_validation from "../lib/validation.js";
+import type * as lib_visitLifecycle from "../lib/visitLifecycle.js";
 import type * as migrations_clearLegacyCrmTables from "../migrations/clearLegacyCrmTables.js";
 import type * as migrations_notionImport from "../migrations/notionImport.js";
 import type * as migrations_rewriteCatalog from "../migrations/rewriteCatalog.js";
@@ -54,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   "lib/intakeLifecycle": typeof lib_intakeLifecycle;
   "lib/resolution": typeof lib_resolution;
   "lib/validation": typeof lib_validation;
+  "lib/visitLifecycle": typeof lib_visitLifecycle;
   "migrations/clearLegacyCrmTables": typeof migrations_clearLegacyCrmTables;
   "migrations/notionImport": typeof migrations_notionImport;
   "migrations/rewriteCatalog": typeof migrations_rewriteCatalog;
