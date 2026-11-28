@@ -1,10 +1,54 @@
 "use client";
 
 import { useMutation } from "convex/react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { ROLES, type Role } from "@/lib/domain/types";
+
+function fieldsFrom(container: HTMLElement) {
+  const data = new FormData();
+  for (const element of container.querySelectorAll("input, textarea, select")) {
+    const field = element as HTMLInputElement;
+    if (!field.name) {
+      continue;
+    }
+    if (field.type === "checkbox" || field.type === "radio") {
+      if (field.checked) {
+        data.append(field.name, field.value || "on");
+      }
+      continue;
+    }
+    data.set(field.name, field.value);
+  }
+  return data;
+}
+
+function resetFields(container: HTMLElement) {
+  for (const element of container.querySelectorAll("input, textarea, select")) {
+    const field = element as HTMLInputElement;
+    if (field.type === "checkbox" || field.type === "radio") {
+      field.checked = field.defaultChecked;
+    } else {
+      field.value = field.defaultValue;
+    }
+  }
+}
+
+function InlineCreateBox({
+  summary,
+  children,
+}: {
+  summary: string;
+  children: ReactNode;
+}) {
+  return (
+    <details>
+      <summary>{summary}</summary>
+      <div className="card stack">{children}</div>
+    </details>
+  );
+}
 
 const roleLabels = {
   donor: "Donor",
@@ -22,19 +66,22 @@ export function InlineCreateSchool({
   onCreated: (schoolId: Id<"schools">) => void;
 }) {
   const createSchool = useMutation(api.schools.createSchool);
+  const fields = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("");
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
+  async function create() {
+    const container = fields.current;
+    if (!container) {
+      return;
+    }
+    const data = fieldsFrom(container);
     setStatus("Saving school…");
     try {
       const schoolId = await createSchool({
         name: String(data.get("name") ?? ""),
         address: String(data.get("address") ?? ""),
       });
-      form.reset();
+      resetFields(container);
       onCreated(schoolId);
       setStatus("School created and selected.");
     } catch (error) {
@@ -45,23 +92,24 @@ export function InlineCreateSchool({
   }
 
   return (
-    <details>
-      <summary>Create a school without leaving this visit</summary>
-      <form className="card stack" onSubmit={submit}>
+    <InlineCreateBox summary="Create a school without leaving this visit">
+      <div ref={fields} className="stack">
         <label>
           New school name
-          <input required name="name" />
+          <input name="name" />
         </label>
         <label>
           New school address
-          <textarea required name="address" />
+          <textarea name="address" />
         </label>
-        <button className="button">Create and select school</button>
-        <p className="muted" role="status" aria-live="polite">
-          {status}
-        </p>
-      </form>
-    </details>
+      </div>
+      <button className="button" type="button" onClick={() => void create()}>
+        Create and select school
+      </button>
+      <p className="muted" role="status" aria-live="polite">
+        {status}
+      </p>
+    </InlineCreateBox>
   );
 }
 
@@ -75,12 +123,15 @@ export function InlineCreatePerson({
   onCreated: (created: { personId: Id<"people">; name: string }) => void;
 }) {
   const createPerson = useMutation(api.people.createPerson);
+  const fields = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("");
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
+  async function create() {
+    const container = fields.current;
+    if (!container) {
+      return;
+    }
+    const data = fieldsFrom(container);
     const roles = ROLES.filter((role) => data.get(role) === "on");
     if (roles.length === 0) {
       setStatus("Choose at least one role.");
@@ -94,7 +145,7 @@ export function InlineCreatePerson({
         email: String(data.get("email") ?? ""),
         roles,
       });
-      form.reset();
+      resetFields(container);
       onCreated({ personId, name });
       setStatus(`Person created and selected as ${selectionLabel}.`);
     } catch (error) {
@@ -105,12 +156,13 @@ export function InlineCreatePerson({
   }
 
   return (
-    <details>
-      <summary>Create a {selectionLabel} without leaving this visit</summary>
-      <form className="card stack" onSubmit={submit}>
+    <InlineCreateBox
+      summary={`Create a ${selectionLabel} without leaving this visit`}
+    >
+      <div ref={fields} className="stack">
         <label>
           New person name
-          <input required name="name" />
+          <input name="name" />
         </label>
         <label>
           New person email
@@ -131,12 +183,14 @@ export function InlineCreatePerson({
             ))}
           </div>
         </fieldset>
-        <button className="button">Create and select person</button>
-        <p className="muted" role="status" aria-live="polite">
-          {status}
-        </p>
-      </form>
-    </details>
+      </div>
+      <button className="button" type="button" onClick={() => void create()}>
+        Create and select person
+      </button>
+      <p className="muted" role="status" aria-live="polite">
+        {status}
+      </p>
+    </InlineCreateBox>
   );
 }
 
@@ -146,12 +200,15 @@ export function InlineCreateTitle({
   onCreated: (titleId: Id<"titles">) => void;
 }) {
   const createTitle = useMutation(api.titles.createTitle);
+  const fields = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("");
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
+  async function create() {
+    const container = fields.current;
+    if (!container) {
+      return;
+    }
+    const data = fieldsFrom(container);
     setStatus("Saving title…");
     try {
       const titleId = await createTitle({
@@ -159,7 +216,7 @@ export function InlineCreateTitle({
         author: String(data.get("author") ?? ""),
         isbn: String(data.get("isbn") ?? ""),
       });
-      form.reset();
+      resetFields(container);
       onCreated(titleId);
       setStatus("Title created and selected.");
     } catch (error) {
@@ -170,26 +227,27 @@ export function InlineCreateTitle({
   }
 
   return (
-    <details>
-      <summary>Create a title without leaving this visit</summary>
-      <form className="card stack" onSubmit={submit}>
+    <InlineCreateBox summary="Create a title without leaving this visit">
+      <div ref={fields} className="stack">
         <label>
           New title
-          <input required name="title" />
+          <input name="title" />
         </label>
         <label>
           New title author
-          <input required name="author" />
+          <input name="author" />
         </label>
         <label>
           New title ISBN
-          <input required name="isbn" />
+          <input name="isbn" />
         </label>
-        <button className="button">Create and select title</button>
-        <p className="muted" role="status" aria-live="polite">
-          {status}
-        </p>
-      </form>
-    </details>
+      </div>
+      <button className="button" type="button" onClick={() => void create()}>
+        Create and select title
+      </button>
+      <p className="muted" role="status" aria-live="polite">
+        {status}
+      </p>
+    </InlineCreateBox>
   );
 }
