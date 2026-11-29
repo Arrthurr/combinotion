@@ -1,8 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { KeyRound, ShieldCheck } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import { PopularityReport } from "@/components/reports/popularity-report";
 import { ReviewModeration } from "@/components/reviews/review-moderation";
 import { OperationsTimeline } from "@/components/views/operations-timeline";
@@ -15,11 +16,13 @@ export function UnconfiguredStaff() {
   return (
     <main id="content" className="unconfigured-page stack">
       <Link className="brand brand-dark" href="/">
-        <span className="brand-mark" aria-hidden="true"><ShieldCheck size={21} /></span>
-        <span><strong>Joy for Books</strong><small>Operations</small></span>
+        <BrandLogo />
+        <small>Operations</small>
       </Link>
       <section className="setup-notice">
-        <span className="setup-icon" aria-hidden="true"><KeyRound size={23} /></span>
+        <span className="setup-icon" aria-hidden="true">
+          <KeyRound size={23} />
+        </span>
         <div>
           <p className="eyebrow">Protected workspace</p>
           <h1>Staff authentication is not configured</h1>

@@ -11,3 +11,7 @@ Canonical roles map 1:1: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 ### Domain docs
 
 Single-context. See `docs/agents/domain.md`.
+
+### UI design
+
+For UI work, follow `GUI.md` and use the current theme with `graphical-ui`. Follow the workflow guidance in `GUI.md` for imports, editor changes, conversion, or audits.
