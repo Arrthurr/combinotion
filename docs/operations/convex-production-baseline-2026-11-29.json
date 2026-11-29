@@ -1,0 +1,951 @@
+{
+  "issue": "ASLLC-35",
+  "historicalComparisonTarget": "38147118500e8d0102eb81661340ec5612b1d129",
+  "historicalDeployedRevision": "unknown",
+  "resolution": "Separately approved production remediation establishes a new source baseline; not historical provenance proof",
+  "release": {
+    "source": "f2dfb24a2e141547b709f65ceb0265b18ec8c0ea",
+    "target": "https://fine-shark-360.convex.cloud",
+    "operator": "Amp under Arthur Turnbull approval",
+    "startedAt": "2026-11-29T19:01:26.064Z",
+    "attempts": 1,
+    "priorCommands": [
+      {
+        "stateFile": "production-release-state.json",
+        "exitCode": 1,
+        "outcome": "Local capture guard rejected 47 function modules before network send; schema and definition bring the full total to 49. Production independently unchanged afterward."
+      },
+      {
+        "stateFile": "production-release-v2-state.json",
+        "exitCode": 1,
+        "outcome": "Upload staged; strict CLI typecheck stopped because convex/tsconfig.json was absent. No finish/activation request. All 46 active hashes independently unchanged. Added only local build metadata extending the root tsconfig; strict tsc passes and all 49 compiled hashes are unchanged."
+      }
+    ],
+    "localBuildMetadata": {
+      "path": "convex/tsconfig.json",
+      "content": "{\"extends\":\"../tsconfig.json\"}",
+      "tracked": false,
+      "compiledModuleHashesUnchanged": true
+    },
+    "backup": {
+      "id": 1942823,
+      "state": "complete",
+      "includeStorage": true,
+      "snapshotId": "gg298j09x9jrg059bkty7983sd8k45t8",
+      "expirationTime": 1796582020144
+    },
+    "preflight": {
+      "at": "2026-11-29T19:01:29.514Z",
+      "trackedFiles": 289,
+      "archiveSha256": "1be45cd98020642e004558099d357b72be5bb3abbd71942f5b651ea5ab92c4b5",
+      "lockHash": "3e14d9fa755a9f3d20ba15b7150b0a409a0939be8c4b7279852ec839692cc2bc",
+      "productionModules": 46,
+      "baselineUnchanged": true,
+      "providerProjectId": 2111706,
+      "providerDeploymentId": 3644309,
+      "publicGate": {
+        "kind": "open"
+      },
+      "publicChecks": {
+        "requestPageStatus": 200,
+        "frontendTargetFound": true,
+        "requestableTitlesStatus": 200,
+        "staffRedirectStatus": 307,
+        "staffRedirectToSignIn": true,
+        "apiShape": [
+          "titles"
+        ]
+      },
+      "node": "v22.23.5",
+      "convex": "1.44.0"
+    },
+    "deployStartedAt": "2026-11-29T19:01:29.536Z",
+    "deployEndedAt": "2026-11-29T19:01:39.232Z",
+    "exitCode": 0,
+    "signal": null,
+    "logSha256": "3e580f433e0687ff2ba269106ad267d6e307a5698eb3fca100b950ad90097a7a",
+    "verification": {
+      "at": "2026-11-29T19:02:14.998Z",
+      "moduleCount": 49,
+      "submittedArtifactsMatch": true,
+      "providerSourceHashCrosscheck": true,
+      "schemaAndIndexesReady": true,
+      "finishPushStatus": 200,
+      "publicGateUnchanged": true,
+      "publicGateKind": "open",
+      "publicChecks": {
+        "requestPageStatus": 200,
+        "frontendTargetFound": true,
+        "requestableTitlesStatus": 200,
+        "staffRedirectStatus": 307,
+        "staffRedirectToSignIn": true,
+        "apiShape": [
+          "titles"
+        ]
+      },
+      "productionSubmissionsExercised": false,
+      "productionStaffWritesExercised": false,
+      "frontendDeployed": false,
+      "secretsChanged": false,
+      "historicalSourceRevision": "unknown"
+    }
+  },
+  "baselineModuleHashes": [
+    {
+      "path": "_deps/ADLBCY4U.js",
+      "hash": "014a6a5520fce4ef0f1e4f17ea382417be4961e63cf1be9d9046e5184fd7ca8d",
+      "environment": "isolate"
+    },
+    {
+      "path": "lib/validation.js",
+      "hash": "a91047460a46b493df356bede77f7a5ea0095c1720cb5339bbc4fa7de5b6db0b",
+      "environment": "isolate"
+    },
+    {
+      "path": "reports.js",
+      "hash": "4694fc7ca1882d9cfb8ffe5e51f36f7c24751c09891aaa480e5fec99e63c62c5",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/OVRQJOOG.js",
+      "hash": "ad595f56129412af9bc2b98a55f8c596dbe04e3d415a00c0b847fd43cecb79f9",
+      "environment": "isolate"
+    },
+    {
+      "path": "schema.js",
+      "hash": "fddc3844fea0e2dc28336ed66cdaa686d2141fc8fa6de382fa1b742a78cb98d1",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/EFBYWBJQ.js",
+      "hash": "6506fc2814a1cbc43b3f66b48406e61f85907ad735093730e29ef31936c2b2fc",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/EUGKMDRJ.js",
+      "hash": "687c5df1b0b63fc9e44d40db724ba58eacface65ffc4cbc2697dffdccf5d59e6",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/ZQM4FV5M.js",
+      "hash": "cbf93858bf0d215b21c8cbd807ce7b71feb446b3a30c8b3a59963703bcae5c93",
+      "environment": "isolate"
+    },
+    {
+      "path": "migrations/notionImport.js",
+      "hash": "af6b23e6e2c63e26f58476c490ea3ef397ac893171436ce2a6e6fc40f43f047a",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/74VDOQ5Q.js",
+      "hash": "cf459bfd2fbe32ab7f217eec887a8e1c54bc3215433ebd92b39c9fb0900d5d1b",
+      "environment": "isolate"
+    },
+    {
+      "path": "crons.js",
+      "hash": "c6d40438a3f30aff257155eb7b6247eb10b2e198cdbc99a5559db41d54bfa9c4",
+      "environment": "isolate"
+    },
+    {
+      "path": "titles.js",
+      "hash": "cfc7e2e221a26d1c4f3a8e867af4dec32f6412919804c9531475517c679ebd8a",
+      "environment": "isolate"
+    },
+    {
+      "path": "integrations/googleSheets.js",
+      "hash": "7bbef85d0a48a8e8eabb4b1a4acf6f4209f912df48a3d62aadaf30aa48c6fb24",
+      "environment": "isolate"
+    },
+    {
+      "path": "staff.js",
+      "hash": "b147ce2d3593aa39d22d2faa032a31baabf79aab5296b1ea77f2da55f746eb08",
+      "environment": "isolate"
+    },
+    {
+      "path": "suppliers.js",
+      "hash": "145805427e3b39cf4d9479ad4aba35db1bf294b07cccf4db6cf7773f6f10133f",
+      "environment": "isolate"
+    },
+    {
+      "path": "orgSettings.js",
+      "hash": "459a354b8401ccac685af2684156f47cc71fbab65515d6dcc1d2c1b76ad1e18a",
+      "environment": "isolate"
+    },
+    {
+      "path": "lib/auth.js",
+      "hash": "e13f0534a24dc29c5de88838c5add292fccdf0236db492160f858f0e1462e6e3",
+      "environment": "isolate"
+    },
+    {
+      "path": "people.js",
+      "hash": "6269caf8e906383482d22125b0b956c25108e7a7ea788dd77e985c7c9a7d2c9a",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/UTN4FFPC.js",
+      "hash": "ff071562e7b8271f003a36e9700ab6d468cc466d8b8f105f37200e865ef357fd",
+      "environment": "isolate"
+    },
+    {
+      "path": "auth.config.js",
+      "hash": "859c85f3463f299415a2da60cb8098041f84f369e544d80b033c1a99b74b168c",
+      "environment": "isolate"
+    },
+    {
+      "path": "orders.js",
+      "hash": "52e8778643bf6b55702e196d14797f311aaaf7b48d52766dcd63f142cfaecd5b",
+      "environment": "isolate"
+    },
+    {
+      "path": "http.js",
+      "hash": "7ce280657ee7f814920e960175f46ad68f79472dd6d02ad49174fdb816b61e7a",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/ER5V2SHH.js",
+      "hash": "a2efda70dcb8d7c2137ea7cca897b770054698cb923a272a83faa1ccd5372f9f",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/3FUQLGF6.js",
+      "hash": "1b683db0eaa3be35fa07d5d23fd00c83ed588a0311e4ca2113ad19de6c82e26b",
+      "environment": "isolate"
+    },
+    {
+      "path": "visits.js",
+      "hash": "4c56a78d9fe44ea0bc9eb8b71ffea732693b2b992d320de4550703033ff667f0",
+      "environment": "isolate"
+    },
+    {
+      "path": "visitRecaps.js",
+      "hash": "45535dab4d69ae2a153414d1ed8e7a265b2afc04d2b9fa6803f49c8c93061381",
+      "environment": "isolate"
+    },
+    {
+      "path": "schools.js",
+      "hash": "b63bef3df86d9e15df47d157112effab335736b23f8874c5d51c7158128e9ed3",
+      "environment": "isolate"
+    },
+    {
+      "path": "integrations/openLibrary.js",
+      "hash": "5845afa29bcd2712592d7d6ae75de1cb578d397979d441378222fe0d1c305e51",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/OBFFGNWL.js",
+      "hash": "ac05663508ed077807b59565fe11b9e61dc3332f7431749e92bfa3a19438e29b",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/OC2IYKTF.js",
+      "hash": "730f1fdb8a5edbf0487cce855388607b8360f97aa8083576530b0e8f94b6582c",
+      "environment": "isolate"
+    },
+    {
+      "path": "migrations/clearLegacyCrmTables.js",
+      "hash": "000513d3fb3420481a5568c26af7b006601b2df1e03704c90f808a03757cdb7f",
+      "environment": "isolate"
+    },
+    {
+      "path": "reviews.js",
+      "hash": "52899269a0c9d25b96e336b092a455cfbe8d2ad2c33475208cf0f24fc3500599",
+      "environment": "isolate"
+    },
+    {
+      "path": "views.js",
+      "hash": "17084507ed57a62c62d4e54f00f487b3d7f69a05de4425a51d03bd57dde3a32e",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/LND3MIKO.js",
+      "hash": "17b4ddac3a65b11d63f9247810442147233b0a325b1a89d8f93e0c332e74073a",
+      "environment": "isolate"
+    },
+    {
+      "path": "lib/catalog.js",
+      "hash": "c292e5d2f88a68190322142830508e787682ec9fddd47ab9fa3ae5cd27dabc84",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/WKEJX4DZ.js",
+      "hash": "b3ffc683c66129556287ca93d05599f5010f9c9f0a3e87cc9d6f29c7980808ed",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/BDC2JTZA.js",
+      "hash": "c66de0aecc0cebd5ec748200825cdaea7a1f810b5aa735d9143a4ab364b1e855",
+      "environment": "isolate"
+    },
+    {
+      "path": "convex.config.js",
+      "hash": "331a6852140d6c48ffcd509259d897ea8f6d4964770393a79e14ed3963a7a1f7",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/NHLMLVPD.js",
+      "hash": "5b617b34ddaa3c71e136ef21ae70bca0485f416671dfa5a4025106554c59b880",
+      "environment": "isolate"
+    },
+    {
+      "path": "intake.js",
+      "hash": "c97fb3526ab7fbbee3d0a284255dfe4f527c9a255641b7f98e7baebd4626f614",
+      "environment": "isolate"
+    },
+    {
+      "path": "schoolRequests.js",
+      "hash": "5597ae6eda25850efd5e31ec10654b16038bf78875e42d711eeb33c53675833f",
+      "environment": "isolate"
+    },
+    {
+      "path": "lib/availability.js",
+      "hash": "1244fbe552131f37648725a9c5f0317ee3fb899ed86bb59f14a1745e358fcd2a",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/GJSPCUTY.js",
+      "hash": "56c574f4614d105f6ee01b8d2e02e43d3aade93f0e37082a5078fa5f28968930",
+      "environment": "isolate"
+    },
+    {
+      "path": "_deps/ZK7LGWU3.js",
+      "hash": "068a0eff6d5b7c6c1681f6ba11587a5f78208e929fcad4fa713a6a92943781ae",
+      "environment": "isolate"
+    },
+    {
+      "path": "migrations/rewriteCatalog.js",
+      "hash": "d7866459855ea0e4446827c223ac041920da9cf89a76d9a37127355d14db2e48",
+      "environment": "isolate"
+    },
+    {
+      "path": "inventory.js",
+      "hash": "157cfb076bc1f4e55d3a11e0e4edc654dd5fd2c42e098f2003445a0bea235ba1",
+      "environment": "isolate"
+    }
+  ],
+  "submittedManifest": {
+    "capturedAt": "2026-11-29T19:01:32.524Z",
+    "target": "https://fine-shark-360.convex.cloud",
+    "source": "f2dfb24a2e141547b709f65ceb0265b18ec8c0ea",
+    "udfServerVersion": "1.44.0",
+    "schema": {
+      "path": "schema.js",
+      "hash": "a0bac9141a2edfd8d87cceeb3eb1ddddd0f47b39c12adfc0f3826457d24b7005"
+    },
+    "modules": [
+      {
+        "path": "_deps/2JXFA6IC.js",
+        "environment": "isolate",
+        "hash": "4c2f1bf86748f7c6cc95be34731312271803609874eb8eb9c7b017c1703576ee",
+        "sentAs": "source"
+      },
+      {
+        "path": "_deps/3FUQLGF6.js",
+        "environment": "isolate",
+        "hash": "1b683db0eaa3be35fa07d5d23fd00c83ed588a0311e4ca2113ad19de6c82e26b",
+        "sentAs": "existing-hash"
+      },
+      {
+        "path": "_deps/5K7RPGGQ.js",
+        "environment": "isolate",
+        "hash": "50640cd3b88784bf54481b64eeea8c5f857f1323f026e9d4fd36eb0b2267eef5",
+        "sentAs": "source"
+      },
+      {
+        "path": "_deps/ANOSGOCC.js",
+        "environment": "isolate",
+        "hash": "75c99469daeeb936dd15522e366afaffbaa20e724ef48f28febb472d9578ad82",
+        "sentAs": "source"
+      },
+      {
+        "path": "_deps/BDC2JTZA.js",
+        "environment": "isolate",
+        "hash": "c66de0aecc0cebd5ec748200825cdaea7a1f810b5aa735d9143a4ab364b1e855",
+        "sentAs": "existing-hash"
+      },
+      {
+        "path": "_deps/EFBYWBJQ.js",
+        "environment": "isolate",
+        "hash": "6506fc2814a1cbc43b3f66b48406e61f85907ad735093730e29ef31936c2b2fc",
+        "sentAs": "existing-hash"
+      },
+      {
+        "path": "_deps/GMGK33QA.js",
+        "environment": "isolate",
+        "hash": "1a3a4a4b15cc9ebc503032136bd15f3ef4f0ab258c44bdd02b74ffee379513e6",
+        "sentAs": "source"
+      },
+      {
+        "path": "_deps/I36SM5YG.js",
+        "environment": "isolate",
+        "hash": "74c56fb4a50daa2c72601a0d84563be5e509fa3109b522110698d08a84e07b44",
+        "sentAs": "source"
+      },
+      {
+        "path": "_deps/IHMQWRSB.js",
+        "environment": "isolate",
+        "hash": "72c693f6f031c3fe889b2f0b7d1c0ec8f5a51e23ee79246ee734eeaefd6c86f1",
+        "sentAs": "source"
+      },
+      {
+        "path": "_deps/LND3MIKO.js",
+        "environment": "isolate",
+        "hash": "17b4ddac3a65b11d63f9247810442147233b0a325b1a89d8f93e0c332e74073a",
+        "sentAs": "existing-hash"
+      },
+      {
+        "path": "_deps/NROBFU4E.js",
+        "environment": "isolate",
+        "hash": "268f8b8237ca29bd09383086ef10d8a42faee0a62bf09dc38fd11f9e301141fe",
+        "sentAs": "source"
+      },
+      {
+        "path": "_deps/NYSQKRVS.js",
+        "environment": "isolate",
+        "hash": "f948b54bff38dd5c4bebae38f7b18247a8bd17b69d62d443d2faebd713a54425",
+        "sentAs": "source"
+      },
+      {
+        "path": "_deps/OBFFGNWL.js",
+        "environment": "isolate",
+        "hash": "ac05663508ed077807b59565fe11b9e61dc3332f7431749e92bfa3a19438e29b",
+        "sentAs": "existing-hash"
+      },
+      {
+        "path": "_deps/QERMJWE6.js",
+        "environment": "isolate",
+        "hash": "d10d19842ae207aa65ae3452f7791e67717f2a2894424477c4bc3016c3d6b544",
+        "sentAs": "source"
+      },
+      {
+        "path": "_deps/QXEM5QSO.js",
+        "environment": "isolate",
+        "hash": "2cd5516c194c73496048cb93329685e77f3272427b85c30385fac34bdc5b2b9a",
+        "sentAs": "source"
+      },
+      {
+        "path": "_deps/REHR6S5W.js",
+        "environment": "isolate",
+        "hash": "cddb20223c43262d209734bf1c1ae803bacc9b7e6277877d8070e332243014f8",
+        "sentAs": "source"
+      },
+      {
+        "path": "_deps/TJ2E6FG5.js",
+        "environment": "isolate",
+        "hash": "477faf66edc888a2fba4df54de79748fc89ccbb32280ce17c0894344cb9b62ed",
+        "sentAs": "source"
+      },
+      {
+        "path": "_deps/WPWXFHBG.js",
+        "environment": "isolate",
+        "hash": "0bbe6ecd36d27cda3de14656aae72eaa9da70ba24dbc115b445ce9dd222d44f6",
+        "sentAs": "source"
+      },
+      {
+        "path": "auth.config.js",
+        "environment": "isolate",
+        "hash": "859c85f3463f299415a2da60cb8098041f84f369e544d80b033c1a99b74b168c",
+        "sentAs": "existing-hash"
+      },
+      {
+        "path": "convex.config.js",
+        "environment": "isolate",
+        "hash": "331a6852140d6c48ffcd509259d897ea8f6d4964770393a79e14ed3963a7a1f7",
+        "sentAs": "schema-or-definition"
+      },
+      {
+        "path": "crons.js",
+        "environment": "isolate",
+        "hash": "8367eb130a9b0992a9b5d9eac7685645bdbe5cbe259eb1341c1c15abfb379dfe",
+        "sentAs": "source"
+      },
+      {
+        "path": "http.js",
+        "environment": "isolate",
+        "hash": "9f9b64bf8994b5e30c5cf2a2259858770073bdacb36c1af7604fd5625b405d3a",
+        "sentAs": "source"
+      },
+      {
+        "path": "intake.js",
+        "environment": "isolate",
+        "hash": "53e3d23cc3855a0be6475347acb7b72d6bea1625c83d711625b0c886f561a1ab",
+        "sentAs": "source"
+      },
+      {
+        "path": "integrations/googleSheets.js",
+        "environment": "isolate",
+        "hash": "df63da72eff48b86118f653d61d7a4f5ab5ce6617e5314069a24f31003479ccc",
+        "sentAs": "source"
+      },
+      {
+        "path": "integrations/openLibrary.js",
+        "environment": "isolate",
+        "hash": "6a72875c945b16ddb4cde26337000f8c3ca8519d523dc0366be6c3828b5fdc08",
+        "sentAs": "source"
+      },
+      {
+        "path": "inventory.js",
+        "environment": "isolate",
+        "hash": "60f8e04ff5fc0791f6ffbf1686303bf4814c5cf0e8a4fcf7534fc515bbbd3811",
+        "sentAs": "source"
+      },
+      {
+        "path": "lib/auth.js",
+        "environment": "isolate",
+        "hash": "5a7029e0ba1be563634c176139b98d8852374befc5f031d309ded68b789fe34e",
+        "sentAs": "source"
+      },
+      {
+        "path": "lib/catalog.js",
+        "environment": "isolate",
+        "hash": "c292e5d2f88a68190322142830508e787682ec9fddd47ab9fa3ae5cd27dabc84",
+        "sentAs": "existing-hash"
+      },
+      {
+        "path": "lib/intakeLifecycle.js",
+        "environment": "isolate",
+        "hash": "ce3c91118d8755e3394208416a3b7c7c9e6e5efe739acf0d7fe6053735aca46f",
+        "sentAs": "source"
+      },
+      {
+        "path": "lib/resolution.js",
+        "environment": "isolate",
+        "hash": "1e0c2373754858a5fa67186cd1dc5481f97c54a0d374d211384eb17dbf104477",
+        "sentAs": "source"
+      },
+      {
+        "path": "lib/validation.js",
+        "environment": "isolate",
+        "hash": "a91047460a46b493df356bede77f7a5ea0095c1720cb5339bbc4fa7de5b6db0b",
+        "sentAs": "existing-hash"
+      },
+      {
+        "path": "lib/visitLifecycle.js",
+        "environment": "isolate",
+        "hash": "99a6473a81a064503435c20890f1a7e1ba331375105963335629d1062c59e1eb",
+        "sentAs": "source"
+      },
+      {
+        "path": "migrations/clearLegacyCrmTables.js",
+        "environment": "isolate",
+        "hash": "6127245409cd406f3a5f7d11813bc85e0c9093e417e1de1c6633df20edbf462d",
+        "sentAs": "source"
+      },
+      {
+        "path": "migrations/notionImport.js",
+        "environment": "isolate",
+        "hash": "9c4f3b45a4aed38061ab12478f780420787218c8af7fe07ff5566c972cbcb0e7",
+        "sentAs": "source"
+      },
+      {
+        "path": "migrations/rewriteCatalog.js",
+        "environment": "isolate",
+        "hash": "28c3f526c8a1a9cbc5ce46546a42c02b277f80f42829f293f78f8a3136004477",
+        "sentAs": "source"
+      },
+      {
+        "path": "orders.js",
+        "environment": "isolate",
+        "hash": "8d5b4ed3af40af016e049ab69f45c03e90700e69294e1c66f57f3da8eb376cd7",
+        "sentAs": "source"
+      },
+      {
+        "path": "orgSettings.js",
+        "environment": "isolate",
+        "hash": "2b78e74008af512501efbcaefe7e171324faf3306d0519acf8c5faf03d583fb7",
+        "sentAs": "source"
+      },
+      {
+        "path": "people.js",
+        "environment": "isolate",
+        "hash": "5c58953328af35dea98de54cda3f71fdb5d4dc93ccc20afb7262766ecd7c8da9",
+        "sentAs": "source"
+      },
+      {
+        "path": "reports.js",
+        "environment": "isolate",
+        "hash": "46298f076c76d796a6773d88cfbcdfe5cb17d3543265503ed6311a2eef246be5",
+        "sentAs": "source"
+      },
+      {
+        "path": "reviews.js",
+        "environment": "isolate",
+        "hash": "1ae15aad484db3e6db3f5f7b1fea3e98c4e12923a8ea45e9d683c2928a746fcf",
+        "sentAs": "source"
+      },
+      {
+        "path": "schema.js",
+        "environment": "isolate",
+        "hash": "a0bac9141a2edfd8d87cceeb3eb1ddddd0f47b39c12adfc0f3826457d24b7005",
+        "sentAs": "schema-or-definition"
+      },
+      {
+        "path": "schoolRequests.js",
+        "environment": "isolate",
+        "hash": "ccea6ee921ae95c4ceb17e3f9e026d4a3931a36d6c930c4778fb64aa9dedb610",
+        "sentAs": "source"
+      },
+      {
+        "path": "schools.js",
+        "environment": "isolate",
+        "hash": "1cae6fc3eaa84a5fb3075f090b1397c826dd12459181bfb7568673b4075233fb",
+        "sentAs": "source"
+      },
+      {
+        "path": "staff.js",
+        "environment": "isolate",
+        "hash": "959e3bbce9e1ffee2c14ea9c0da04b3e10ca658bac9f4e7e29eb6d1df50321b6",
+        "sentAs": "source"
+      },
+      {
+        "path": "suppliers.js",
+        "environment": "isolate",
+        "hash": "1ab8d7cd5685674f42dbc722d09227744b7047fdb76b0d98a8a66588d10d5c54",
+        "sentAs": "source"
+      },
+      {
+        "path": "titles.js",
+        "environment": "isolate",
+        "hash": "84a3489af793a099c50726c76171382ee02ee5f384b57ec9eb7222394a3b6998",
+        "sentAs": "source"
+      },
+      {
+        "path": "views.js",
+        "environment": "isolate",
+        "hash": "97449f00b5a4ad9db97ecc1b410e1c8f880669977b5422226971fb60a52393bd",
+        "sentAs": "source"
+      },
+      {
+        "path": "visitRecaps.js",
+        "environment": "isolate",
+        "hash": "06baa32e4cf2e8c803ec5419a7370758c737e7957428d391ab59d7c699d2c8fc",
+        "sentAs": "source"
+      },
+      {
+        "path": "visits.js",
+        "environment": "isolate",
+        "hash": "e1d675ad35211d6358564fc1814ed3c8a5620e68a2b3d02fbdd96d91d157c07c",
+        "sentAs": "source"
+      }
+    ]
+  },
+  "providerManifest": {
+    "at": "2026-11-29T19:02:14.998Z",
+    "target": "https://fine-shark-360.convex.cloud",
+    "source": "f2dfb24a2e141547b709f65ceb0265b18ec8c0ea",
+    "modules": [
+      {
+        "path": "_deps/WPWXFHBG.js",
+        "hash": "0bbe6ecd36d27cda3de14656aae72eaa9da70ba24dbc115b445ce9dd222d44f6",
+        "environment": "isolate"
+      },
+      {
+        "path": "lib/validation.js",
+        "hash": "a91047460a46b493df356bede77f7a5ea0095c1720cb5339bbc4fa7de5b6db0b",
+        "environment": "isolate"
+      },
+      {
+        "path": "reports.js",
+        "hash": "46298f076c76d796a6773d88cfbcdfe5cb17d3543265503ed6311a2eef246be5",
+        "environment": "isolate"
+      },
+      {
+        "path": "schema.js",
+        "hash": "a0bac9141a2edfd8d87cceeb3eb1ddddd0f47b39c12adfc0f3826457d24b7005",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/NROBFU4E.js",
+        "hash": "268f8b8237ca29bd09383086ef10d8a42faee0a62bf09dc38fd11f9e301141fe",
+        "environment": "isolate"
+      },
+      {
+        "path": "lib/resolution.js",
+        "hash": "1e0c2373754858a5fa67186cd1dc5481f97c54a0d374d211384eb17dbf104477",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/NYSQKRVS.js",
+        "hash": "f948b54bff38dd5c4bebae38f7b18247a8bd17b69d62d443d2faebd713a54425",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/EFBYWBJQ.js",
+        "hash": "6506fc2814a1cbc43b3f66b48406e61f85907ad735093730e29ef31936c2b2fc",
+        "environment": "isolate"
+      },
+      {
+        "path": "migrations/notionImport.js",
+        "hash": "9c4f3b45a4aed38061ab12478f780420787218c8af7fe07ff5566c972cbcb0e7",
+        "environment": "isolate"
+      },
+      {
+        "path": "crons.js",
+        "hash": "8367eb130a9b0992a9b5d9eac7685645bdbe5cbe259eb1341c1c15abfb379dfe",
+        "environment": "isolate"
+      },
+      {
+        "path": "lib/intakeLifecycle.js",
+        "hash": "ce3c91118d8755e3394208416a3b7c7c9e6e5efe739acf0d7fe6053735aca46f",
+        "environment": "isolate"
+      },
+      {
+        "path": "titles.js",
+        "hash": "84a3489af793a099c50726c76171382ee02ee5f384b57ec9eb7222394a3b6998",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/ANOSGOCC.js",
+        "hash": "75c99469daeeb936dd15522e366afaffbaa20e724ef48f28febb472d9578ad82",
+        "environment": "isolate"
+      },
+      {
+        "path": "integrations/googleSheets.js",
+        "hash": "df63da72eff48b86118f653d61d7a4f5ab5ce6617e5314069a24f31003479ccc",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/2JXFA6IC.js",
+        "hash": "4c2f1bf86748f7c6cc95be34731312271803609874eb8eb9c7b017c1703576ee",
+        "environment": "isolate"
+      },
+      {
+        "path": "staff.js",
+        "hash": "959e3bbce9e1ffee2c14ea9c0da04b3e10ca658bac9f4e7e29eb6d1df50321b6",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/5K7RPGGQ.js",
+        "hash": "50640cd3b88784bf54481b64eeea8c5f857f1323f026e9d4fd36eb0b2267eef5",
+        "environment": "isolate"
+      },
+      {
+        "path": "suppliers.js",
+        "hash": "1ab8d7cd5685674f42dbc722d09227744b7047fdb76b0d98a8a66588d10d5c54",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/I36SM5YG.js",
+        "hash": "74c56fb4a50daa2c72601a0d84563be5e509fa3109b522110698d08a84e07b44",
+        "environment": "isolate"
+      },
+      {
+        "path": "orgSettings.js",
+        "hash": "2b78e74008af512501efbcaefe7e171324faf3306d0519acf8c5faf03d583fb7",
+        "environment": "isolate"
+      },
+      {
+        "path": "lib/auth.js",
+        "hash": "5a7029e0ba1be563634c176139b98d8852374befc5f031d309ded68b789fe34e",
+        "environment": "isolate"
+      },
+      {
+        "path": "people.js",
+        "hash": "5c58953328af35dea98de54cda3f71fdb5d4dc93ccc20afb7262766ecd7c8da9",
+        "environment": "isolate"
+      },
+      {
+        "path": "auth.config.js",
+        "hash": "859c85f3463f299415a2da60cb8098041f84f369e544d80b033c1a99b74b168c",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/REHR6S5W.js",
+        "hash": "cddb20223c43262d209734bf1c1ae803bacc9b7e6277877d8070e332243014f8",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/IHMQWRSB.js",
+        "hash": "72c693f6f031c3fe889b2f0b7d1c0ec8f5a51e23ee79246ee734eeaefd6c86f1",
+        "environment": "isolate"
+      },
+      {
+        "path": "orders.js",
+        "hash": "8d5b4ed3af40af016e049ab69f45c03e90700e69294e1c66f57f3da8eb376cd7",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/QXEM5QSO.js",
+        "hash": "2cd5516c194c73496048cb93329685e77f3272427b85c30385fac34bdc5b2b9a",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/TJ2E6FG5.js",
+        "hash": "477faf66edc888a2fba4df54de79748fc89ccbb32280ce17c0894344cb9b62ed",
+        "environment": "isolate"
+      },
+      {
+        "path": "http.js",
+        "hash": "9f9b64bf8994b5e30c5cf2a2259858770073bdacb36c1af7604fd5625b405d3a",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/3FUQLGF6.js",
+        "hash": "1b683db0eaa3be35fa07d5d23fd00c83ed588a0311e4ca2113ad19de6c82e26b",
+        "environment": "isolate"
+      },
+      {
+        "path": "visits.js",
+        "hash": "e1d675ad35211d6358564fc1814ed3c8a5620e68a2b3d02fbdd96d91d157c07c",
+        "environment": "isolate"
+      },
+      {
+        "path": "visitRecaps.js",
+        "hash": "06baa32e4cf2e8c803ec5419a7370758c737e7957428d391ab59d7c699d2c8fc",
+        "environment": "isolate"
+      },
+      {
+        "path": "schools.js",
+        "hash": "1cae6fc3eaa84a5fb3075f090b1397c826dd12459181bfb7568673b4075233fb",
+        "environment": "isolate"
+      },
+      {
+        "path": "integrations/openLibrary.js",
+        "hash": "6a72875c945b16ddb4cde26337000f8c3ca8519d523dc0366be6c3828b5fdc08",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/OBFFGNWL.js",
+        "hash": "ac05663508ed077807b59565fe11b9e61dc3332f7431749e92bfa3a19438e29b",
+        "environment": "isolate"
+      },
+      {
+        "path": "lib/visitLifecycle.js",
+        "hash": "99a6473a81a064503435c20890f1a7e1ba331375105963335629d1062c59e1eb",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/QERMJWE6.js",
+        "hash": "d10d19842ae207aa65ae3452f7791e67717f2a2894424477c4bc3016c3d6b544",
+        "environment": "isolate"
+      },
+      {
+        "path": "migrations/clearLegacyCrmTables.js",
+        "hash": "6127245409cd406f3a5f7d11813bc85e0c9093e417e1de1c6633df20edbf462d",
+        "environment": "isolate"
+      },
+      {
+        "path": "reviews.js",
+        "hash": "1ae15aad484db3e6db3f5f7b1fea3e98c4e12923a8ea45e9d683c2928a746fcf",
+        "environment": "isolate"
+      },
+      {
+        "path": "views.js",
+        "hash": "97449f00b5a4ad9db97ecc1b410e1c8f880669977b5422226971fb60a52393bd",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/LND3MIKO.js",
+        "hash": "17b4ddac3a65b11d63f9247810442147233b0a325b1a89d8f93e0c332e74073a",
+        "environment": "isolate"
+      },
+      {
+        "path": "lib/catalog.js",
+        "hash": "c292e5d2f88a68190322142830508e787682ec9fddd47ab9fa3ae5cd27dabc84",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/BDC2JTZA.js",
+        "hash": "c66de0aecc0cebd5ec748200825cdaea7a1f810b5aa735d9143a4ab364b1e855",
+        "environment": "isolate"
+      },
+      {
+        "path": "convex.config.js",
+        "hash": "331a6852140d6c48ffcd509259d897ea8f6d4964770393a79e14ed3963a7a1f7",
+        "environment": "isolate"
+      },
+      {
+        "path": "_deps/GMGK33QA.js",
+        "hash": "1a3a4a4b15cc9ebc503032136bd15f3ef4f0ab258c44bdd02b74ffee379513e6",
+        "environment": "isolate"
+      },
+      {
+        "path": "intake.js",
+        "hash": "53e3d23cc3855a0be6475347acb7b72d6bea1625c83d711625b0c886f561a1ab",
+        "environment": "isolate"
+      },
+      {
+        "path": "schoolRequests.js",
+        "hash": "ccea6ee921ae95c4ceb17e3f9e026d4a3931a36d6c930c4778fb64aa9dedb610",
+        "environment": "isolate"
+      },
+      {
+        "path": "migrations/rewriteCatalog.js",
+        "hash": "28c3f526c8a1a9cbc5ce46546a42c02b277f80f42829f293f78f8a3136004477",
+        "environment": "isolate"
+      },
+      {
+        "path": "inventory.js",
+        "hash": "60f8e04ff5fc0791f6ffbf1686303bf4814c5cf0e8a4fcf7534fc515bbbd3811",
+        "environment": "isolate"
+      }
+    ]
+  },
+  "providerSchemaStatus": {
+    "at": "2026-11-29T19:01:38.933Z",
+    "type": "complete"
+  },
+  "providerFinishReceipt": {
+    "at": "2026-11-29T19:01:39.204Z",
+    "status": 200,
+    "path": "/api/deploy2/finish_push"
+  },
+  "cronVerification": {
+    "checkedAt": "2026-11-29T19:03:35.555Z",
+    "target": "fine-shark-360",
+    "cronDefinitionsUnchanged": true,
+    "definitions": {
+      "poll-intake-feeds": {
+        "name": "intake:pollFeeds",
+        "args": [
+          {}
+        ],
+        "schedule": {
+          "minutes": 15,
+          "type": "interval"
+        }
+      },
+      "purge-intake-raw": {
+        "name": "intake:purgeExpiredRaw",
+        "args": [
+          {}
+        ],
+        "schedule": {
+          "hourUTC": 6,
+          "type": "daily"
+        }
+      }
+    },
+    "handlersExecuted": false,
+    "normalPostDeployCronExecutionObserved": false
+  },
+  "backupSnapshot": {
+    "checkedAt": "2026-11-29T18:35:07.118Z",
+    "target": "fine-shark-360",
+    "backupId": 1942823,
+    "snapshotId": "gg298j09x9jrg059bkty7983sd8k45t8",
+    "state": "completed",
+    "includesFileStorage": true,
+    "snapshotTimestampNs": "1795977220195424128",
+    "snapshotTimeUTC": "2026-11-29T18:33:40.195Z",
+    "completedTimestampNs": "1795977220838197180",
+    "completedTimeUTC": "2026-11-29T18:33:40.838Z",
+    "expirationTimestampNs": "1796582020144776000",
+    "expirationTimeUTC": "2026-12-06T18:33:40.144Z",
+    "productionModulesUnchanged": 46
+  },
+  "operationalLog": "- Deploying to https://fine-shark-360.convex.cloud...\n✔ No indexes are deleted by this push\nUploading functions to Convex...\nRunning TypeScript...\nSchema validation complete.\nFinalizing push...\n✔ Deployed Convex functions to https://fine-shark-360.convex.cloud\n",
+  "evidenceDigests": {
+    "submittedManifestSha256": "3fe8981c9b53d989e3d5fb5a1cfef55a8dca5ba07e1e33bb17e2ae04d7fc4812",
+    "providerManifestSha256": "047008d808f21cdbabc68eb0687c5f357ddebf66b6dab865ded5d0d07ab3f32c",
+    "priorApprovedRunReceiptSha256": "cca0991e1662a708877dbf2c1cc882d265df2940cbdc1056af1914a2dbcea508"
+  },
+  "limitations": [
+    "Historical deployed Git revision remains unknown",
+    "No production submission or staff write test",
+    "No normal post-release cron execution observation or daily purge observation",
+    "No frontend deployment",
+    "No production restore, rollback, gate/feed/secret change",
+    "Data backup excludes code, environment and pending scheduled functions",
+    "No raw environment values, deploy keys, tokens or private application records included"
+  ]
+}
