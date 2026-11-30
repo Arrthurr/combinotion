@@ -1,3 +1,4 @@
+import { ColorModeSettings } from "@/components/settings/color-mode-settings";
 import { OperationsSettings } from "@/components/settings/operations-settings";
 
 export default function SettingsPage() {
@@ -11,6 +12,7 @@ export default function SettingsPage() {
         <code>npx convex run staff:seedStaff</code>
         .
       </p>
+      <ColorModeSettings />
       <OperationsSettings />
     </main>
   );

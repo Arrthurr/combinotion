@@ -4,7 +4,7 @@ import { ClerkProvider, useAuth } from "@clerk/nextjs";
 import { ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import type { ReactNode } from "react";
-import { GraphicalProvider, theme } from "@/components/graphical";
+import { ColorModeProvider } from "@/components/color-mode-provider";
 
 const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
 const clerkPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
@@ -24,7 +24,7 @@ function ConvexClientProvider({ children }: { children: ReactNode }) {
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <GraphicalProvider document={theme} colorMode="light">
+    <ColorModeProvider>
       {clerkPublishableKey ? (
         <ClerkProvider publishableKey={clerkPublishableKey}>
           <ConvexClientProvider>{children}</ConvexClientProvider>
@@ -32,6 +32,6 @@ export function Providers({ children }: { children: ReactNode }) {
       ) : (
         children
       )}
-    </GraphicalProvider>
+    </ColorModeProvider>
   );
 }

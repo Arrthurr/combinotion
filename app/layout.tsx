@@ -14,7 +14,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" style={previewCssVariables(theme.theme, "light")}>
+    <html
+      lang="en"
+      data-color-preference="system"
+      suppressHydrationWarning
+      style={previewCssVariables(theme.theme, "light")}
+    >
       <body>
         <a className="skip" href="#content">
           Skip to content
