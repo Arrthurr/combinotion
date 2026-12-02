@@ -8,7 +8,6 @@ export default function SignInPage() {
       <main id="content" className="auth-page stack">
         <Link className="brand brand-dark" href="/">
           <BrandLogo />
-          <small>Staff sign in</small>
         </Link>
         <h1>Staff authentication is not configured</h1>
       </main>
@@ -19,7 +18,6 @@ export default function SignInPage() {
     <main id="content" className="auth-page stack">
       <Link className="brand brand-dark" href="/">
         <BrandLogo />
-        <small>Staff sign in</small>
       </Link>
       <SignIn fallbackRedirectUrl="/books" />
     </main>
