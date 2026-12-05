@@ -59,6 +59,16 @@ describe.each(["Convex", "Next"])(
         });
       });
       const asStaff = t.withIdentity({ subject: "staff_1" });
+      const schoolId = await asStaff.mutation(api.schools.createSchool, {
+        name: "Joy School",
+        address: "1 Main Street",
+      });
+      async function mintInvite() {
+        const created = await asStaff.mutation(api.schoolRequestInvites.create, {
+          schoolId,
+        });
+        return created.token;
+      }
       if (adapter === "Next") {
         vi.stubGlobal(
           "fetch",
@@ -71,6 +81,7 @@ describe.each(["Convex", "Next"])(
       return {
         t,
         asStaff,
+        mintInvite,
         submit: (body: string, ip = "203.0.113.10") =>
           adapter === "Next"
             ? POST(
@@ -171,23 +182,41 @@ describe.each(["Convex", "Next"])(
       },
       {
         name: "closed requests",
-        body: JSON.stringify(valid),
+        body: JSON.stringify({
+          ...contact,
+          lines: [{ isbn: "1", quantity: 2 }],
+        }),
         status: 503,
         error: "Count in progress",
         paused: true,
       },
     ])(
       "rejects $name without creating a request or changing available-to-request",
-      async ({ body, status, error, paused, shortage }) => {
-        const { t, asStaff, submit } = await setup({ paused, shortage });
-        const before = await t.query(api.titles.listRequestable, {});
-        const response = await submit(body);
+      async ({ body, status, error, paused, shortage, name }) => {
+        const { t, asStaff, submit, mintInvite } = await setup({
+          paused,
+          shortage,
+        });
+        const inviteToken = paused ? "unused" : await mintInvite();
+        let submitted = body;
+        if (name !== "malformed JSON") {
+          submitted = JSON.stringify({
+            ...(JSON.parse(body) as Record<string, unknown>),
+            inviteToken,
+          });
+        }
+        const before = await t.query(api.titles.listRequestable, {
+          inviteToken,
+        });
+        const response = await submit(submitted);
         expect(response.status).toBe(status);
         expect(await response.json()).toEqual({ error });
         expect(await asStaff.query(api.schoolRequests.listActive, {})).toEqual(
           [],
         );
-        expect(await t.query(api.titles.listRequestable, {})).toEqual(before);
+        expect(
+          await t.query(api.titles.listRequestable, { inviteToken }),
+        ).toEqual(before);
       },
     );
 
@@ -211,12 +240,13 @@ describe.each(["Convex", "Next"])(
     ])(
       "normalizes $name and reserves the requested copies",
       async ({ body, remaining }) => {
-        const { t, asStaff, submit } = await setup();
+        const { t, asStaff, submit, mintInvite } = await setup();
         const response = await submit(
           JSON.stringify({
             ...body,
             schoolName: "  Joy School  ",
             email: " pat@example.com ",
+            inviteToken: await mintInvite(),
           }),
         );
         expect(response.status).toBe(201);
@@ -232,19 +262,22 @@ describe.each(["Convex", "Next"])(
           reference: payload.reference,
         });
         expect(
-          (await t.query(api.titles.listRequestable, {})).map(
-            (title) => title.availableQuantity,
-          ),
+          (
+            await t.query(api.titles.listRequestable, {
+              inviteToken: await mintInvite(),
+            })
+          ).map((title) => title.availableQuantity),
         ).toEqual(remaining);
       },
     );
 
     it("replays an idempotency key without reserving again even when copies are exhausted", async () => {
-      const { t, asStaff, submit } = await setup();
+      const { t, asStaff, submit, mintInvite } = await setup();
       const body = JSON.stringify({
         ...contact,
         lines: [{ isbn: "1", quantity: 7 }],
         idempotencyKey: " same-key ",
+        inviteToken: await mintInvite(),
       });
       const first = await submit(body);
       expect(first.status).toBe(201);
@@ -254,16 +287,43 @@ describe.each(["Convex", "Next"])(
         expect(replay.status).toBe(201);
         expect(await replay.json()).toEqual(original);
       }
+      const exhausted = {
+        ...contact,
+        lines: [{ isbn: "1", quantity: 2 }],
+        inviteToken: await mintInvite(),
+      };
       // Only the original submission used the email's attempt budget.
       for (let attempt = 0; attempt < 4; attempt++) {
-        expect((await submit(JSON.stringify(valid))).status).toBe(409);
+        expect(
+          (
+            await submit(
+              JSON.stringify({
+                ...exhausted,
+                inviteToken: await mintInvite(),
+              }),
+            )
+          ).status,
+        ).toBe(409);
       }
-      expect((await submit(JSON.stringify(valid))).status).toBe(429);
+      expect(
+        (
+          await submit(
+            JSON.stringify({
+              ...exhausted,
+              inviteToken: await mintInvite(),
+            }),
+          )
+        ).status,
+      ).toBe(429);
       const requests = await asStaff.query(api.schoolRequests.listActive, {});
       expect(requests).toHaveLength(1);
       expect(requests[0].lines).toHaveLength(1);
       expect(requests[0].lines[0].quantity).toBe(7);
-      expect(await t.query(api.titles.listRequestable, {})).toEqual([
+      expect(
+        await t.query(api.titles.listRequestable, {
+          inviteToken: await mintInvite(),
+        }),
+      ).toEqual([
         {
           title: "Second title",
           author: "Ben",
@@ -275,15 +335,31 @@ describe.each(["Convex", "Next"])(
 
     it("limits normalized email across IPs and permits another email and the exact window boundary", async () => {
       const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
-      const { asStaff, submit } = await setup();
+      const { asStaff, submit, mintInvite } = await setup();
       // Expected business failures still consume attempts, without reserving copies.
-      const body = { ...contact, lines: [{ isbn: "missing", quantity: 1 }] };
+      const missing = {
+        ...contact,
+        lines: [{ isbn: "missing", quantity: 1 }],
+      };
       for (let attempt = 0; attempt < 5; attempt++) {
-        expect((await submit(JSON.stringify(body))).status).toBe(409);
+        expect(
+          (
+            await submit(
+              JSON.stringify({
+                ...missing,
+                inviteToken: await mintInvite(),
+              }),
+            )
+          ).status,
+        ).toBe(409);
       }
       now.mockReturnValue(1_000_001);
       const limited = await submit(
-        JSON.stringify({ ...body, email: " PAT@example.com " }),
+        JSON.stringify({
+          ...missing,
+          email: " PAT@example.com ",
+          inviteToken: await mintInvite(),
+        }),
         "203.0.113.20",
       );
       expect(limited.status).toBe(429);
@@ -292,15 +368,39 @@ describe.each(["Convex", "Next"])(
         error: "Please wait a few minutes before submitting another request.",
       });
       expect(
-        (await submit(JSON.stringify({ ...valid, email: "other@example.com" })))
-          .status,
+        (
+          await submit(
+            JSON.stringify({
+              ...contact,
+              email: "other@example.com",
+              lines: [{ isbn: "1", quantity: 2 }],
+              inviteToken: await mintInvite(),
+            }),
+          )
+        ).status,
       ).toBe(201);
       now.mockReturnValue(1_599_999);
-      const beforeBoundary = await submit(JSON.stringify(valid));
+      const beforeBoundary = await submit(
+        JSON.stringify({
+          ...contact,
+          lines: [{ isbn: "1", quantity: 2 }],
+          inviteToken: await mintInvite(),
+        }),
+      );
       expect(beforeBoundary.status).toBe(429);
       expect(beforeBoundary.headers.get("Retry-After")).toBe("1");
       now.mockReturnValue(1_600_000);
-      expect((await submit(JSON.stringify(valid))).status).toBe(201);
+      expect(
+        (
+          await submit(
+            JSON.stringify({
+              ...contact,
+              lines: [{ isbn: "1", quantity: 2 }],
+              inviteToken: await mintInvite(),
+            }),
+          )
+        ).status,
+      ).toBe(201);
       expect(
         await asStaff.query(api.schoolRequests.listActive, {}),
       ).toHaveLength(2);

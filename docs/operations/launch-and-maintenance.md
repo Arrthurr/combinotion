@@ -84,7 +84,7 @@ If live titles still show markdown authors or mixed ISBN punctuation, rewrite th
 
 ## Public requests (open / hold)
 
-`/request-books` is reached from a COO-picked email, not from Squarespace. Squarespace stays on fundraising checkout and on `/freebooks`. Do not add a combinotion CTA there.
+`/request-books` is reached from a staff-minted school invitation, not from Squarespace. Squarespace stays on fundraising checkout and on `/freebooks`. Do not add a combinotion CTA there. Without a valid invitation, the public page lists no titles and submit does not reserve.
 
 To change the reservation gate:
 
@@ -93,12 +93,12 @@ To change the reservation gate:
 3. When holding closed, set an optional **Hold message** (default copy is “Public book requests are closed”).
 4. Save operating controls.
 
-While held closed, `/request-books` lists no titles and school submissions return HTTP 503 with the hold message. While open, the page lists every title with available-to-request quantity greater than zero.
+While held closed, `/request-books` lists no titles and school submissions return HTTP 503 with the hold message. While open, a valid invitation lists every title with available-to-request quantity greater than zero. A used, expired, or revoked invitation cannot reserve again.
 
 ### This freeze (2026-09-29, while `/freebooks` is still open)
 
 1. **Held closed** now. Hold message (one-off, not the code default): **School visit reservations are paused.**
-2. After 2026-09-30, **in this order:** close `/freebooks` on Squarespace (copy = cycle closed; Form CTA off or “applications closed”) → email known visit schools the COO picks (not a school-table export) using the template below → **Open** public requests.
+2. After 2026-09-30, **in this order:** close `/freebooks` on Squarespace (copy = cycle closed; Form CTA off or “applications closed”) → on **Schools**, create an invitation for each visit school the COO picks → email that school its invitation link using the template below → **Open** public requests.
 
 ### Email template
 
@@ -108,7 +108,7 @@ Body:
 
 We’re opening title reservations for schools we visit. This is not the classroom application on joyforbooks.org/freebooks (that cycle is closed; we do not ship a 10-book classroom set from this link).
 
-Open https://ops.joyforbooks.org/request-books — submitting reserves copies for your visit. Reply if the school name or address is wrong.
+Open the invitation link we sent you — submitting reserves copies for your visit. Reply if the school name or address is wrong. The link works once.
 
 ### Close requests again
 

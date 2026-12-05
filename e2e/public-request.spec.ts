@@ -8,12 +8,15 @@ test("shows the public request fields and unavailable state", async ({
   await expect(
     page.getByRole("heading", { name: "Request books" }),
   ).toBeVisible();
-  await expect(page.getByLabel("School name")).toBeVisible();
-  await expect(page.getByLabel("School address")).toBeVisible();
-  await expect(page.getByLabel("Contact name")).toBeVisible();
-  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(
+    page.getByText("This invitation is missing or no longer valid."),
+  ).toBeVisible();
+  await expect(page.getByLabel("School name")).toHaveCount(0);
+  await expect(page.getByLabel("School address")).toHaveCount(0);
+  await expect(page.getByLabel("Contact name")).toHaveCount(0);
+  await expect(page.getByLabel("Email")).toHaveCount(0);
   await expect(page.getByRole("status")).toContainText(
-    "No titles are available to request right now.",
+    "This invitation is missing or no longer valid.",
   );
 });
 
@@ -27,7 +30,7 @@ test("shows the returned reference after a valid request", async ({
       body: JSON.stringify({ reference: "JFB-TEST1234" }),
     });
   });
-  await page.goto("/request-books");
+  await page.goto("/request-books?invite=e2e-unconfigured");
   await page.getByLabel("School name").fill("Joy School");
   await page.getByLabel("School address").fill("1 Main Street");
   await page.getByLabel("Contact name").fill("Pat Reader");
@@ -53,7 +56,7 @@ test("uses native required fields before submitting", async ({ page }) => {
       body: JSON.stringify({ reference: "JFB-TEST1234" }),
     });
   });
-  await page.goto("/request-books");
+  await page.goto("/request-books?invite=e2e-unconfigured");
   await page
     .getByRole("button", { name: "Reserve requested copies" })
     .click();

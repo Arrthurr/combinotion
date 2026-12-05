@@ -60,6 +60,7 @@ describe("school request route", () => {
       request({
         ...contact,
         lines: [{ isbn: "1", quantity: 2 }],
+        inviteToken: "unused",
       }),
     );
 
@@ -84,6 +85,7 @@ describe("school request route", () => {
       request({
         ...contact,
         lines: [{ isbn: "1", quantity: 2 }],
+        inviteToken: "unused",
       }),
     );
 
@@ -108,6 +110,7 @@ describe("school request route", () => {
       request({
         ...contact,
         lines: [{ isbn: "1", quantity: 2 }],
+        inviteToken: "unused",
       }),
     );
 
@@ -181,6 +184,7 @@ describe("school request route", () => {
         {
           ...contact,
           lines: [{ isbn: "1", quantity: 2 }],
+          inviteToken: "unused",
         },
         "203.0.113.30",
       ),

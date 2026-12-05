@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { SCHOOL_REQUEST_RATE_LIMIT_MESSAGE } from "./schoolRequestRateLimit";
+import { SCHOOL_REQUEST_INVITE_INVALID_MESSAGE } from "./schoolRequestInvite";
 
 const lineSchema = z.object({
   isbn: z.string().trim().min(1),
@@ -12,6 +13,7 @@ const requestSchema = z
     address: z.string().trim().min(5),
     contactName: z.string().trim().min(2),
     email: z.string().trim().email(),
+    inviteToken: z.string().trim().min(1).optional(),
     lines: z.array(lineSchema).min(1).optional(),
     isbn: z.string().trim().min(1).optional(),
     quantity: z.coerce.number().int().positive().optional(),
@@ -45,6 +47,7 @@ const requestSchema = z
     contactName: value.contactName,
     email: value.email,
     lines: value.lines ?? [{ isbn: value.isbn!, quantity: value.quantity! }],
+    ...(value.inviteToken === undefined ? {} : { inviteToken: value.inviteToken }),
     ...(value.idempotencyKey === undefined
       ? {}
       : { idempotencyKey: value.idempotencyKey }),
@@ -66,6 +69,7 @@ export function isSchoolRequestHoneypot(body: unknown) {
 export type SchoolRequestOutcome =
   | { kind: "submitted"; reference: string }
   | { kind: "invalid" }
+  | { kind: "invalidInvite" }
   | { kind: "closed"; message: string }
   | { kind: "rateLimited"; retryAfterSeconds: number }
   | { kind: "titleUnavailable" }
@@ -88,6 +92,10 @@ export function schoolRequestResponse(outcome: SchoolRequestOutcome): Response {
     case "invalid":
       status = 400;
       body = { error: "Please correct the highlighted information." };
+      break;
+    case "invalidInvite":
+      status = 403;
+      body = { error: SCHOOL_REQUEST_INVITE_INVALID_MESSAGE };
       break;
     case "closed":
       status = 503;

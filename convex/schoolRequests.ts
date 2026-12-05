@@ -5,7 +5,6 @@ import { releaseReservation, reserveTitle } from "./inventory";
 import { staffMutation, staffQuery } from "./lib/auth";
 import { findTitleByIsbn } from "./lib/catalog";
 import { availableQuantity, isShortage } from "../lib/domain/inventory";
-import { resolveSchool } from "./lib/resolution";
 import type { RequestStatus } from "../lib/domain/types";
 import { loadOrgSettings } from "./orgSettings";
 import { publicRequestsHoldMessage } from "../lib/domain/orgSettings";
@@ -19,6 +18,7 @@ import {
   schoolRequestRateLimitKeyFromEmail,
   schoolRequestRetryAfterSeconds,
 } from "../lib/schoolRequestRateLimit";
+import { findValidSchoolRequestInvite } from "./schoolRequestInvites";
 
 const referenceAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -67,6 +67,7 @@ export const internalSubmit = internalMutation({
     address: v.string(),
     contactName: v.string(),
     email: v.string(),
+    inviteToken: v.optional(v.string()),
     lines: v.array(
       v.object({
         isbn: v.string(),
@@ -83,10 +84,9 @@ export const internalSubmit = internalMutation({
     const parsed = normalizeSchoolRequest(args);
     if (!parsed.success) return { kind: "invalid" };
     const {
-      schoolName: cleanSchoolName,
-      address: cleanAddress,
       contactName: cleanContactName,
       email: cleanEmail,
+      inviteToken,
       lines,
       idempotencyKey: cleanIdempotencyKey,
     } = parsed.data;
@@ -103,6 +103,13 @@ export const internalSubmit = internalMutation({
         return { kind: "submitted", reference: existing.reference };
       }
     }
+
+    const invited = await findValidSchoolRequestInvite(
+      ctx,
+      inviteToken,
+      Date.now(),
+    );
+    if (!invited) return { kind: "invalidInvite" };
 
     // One durable, email-keyed policy, in the same transaction as submission.
     const clientKey = schoolRequestRateLimitKeyFromEmail(cleanEmail);
@@ -141,26 +148,15 @@ export const internalSubmit = internalMutation({
       preparedLines.push({ title, quantity: line.quantity });
     }
 
-    const schoolMatch = await resolveSchool(
-      ctx,
-      {
-        name: cleanSchoolName,
-        address: cleanAddress,
-      },
-      "match",
-    );
-
     const reference = createReference();
     const requestId = await ctx.db.insert("schoolRequests", {
-      ...(schoolMatch.matchStatus === "attached"
-        ? { schoolId: schoolMatch.schoolId as Doc<"schools">["_id"] }
-        : {}),
-      schoolName: cleanSchoolName,
-      schoolAddress: cleanAddress,
+      schoolId: invited.school._id,
+      schoolName: invited.school.name,
+      schoolAddress: invited.school.address,
       contactName: cleanContactName,
       email: cleanEmail,
       status: "active",
-      matchStatus: schoolMatch.matchStatus,
+      matchStatus: "attached",
       reference,
       ...(cleanIdempotencyKey === undefined
         ? {}
@@ -176,6 +172,10 @@ export const internalSubmit = internalMutation({
         sourceId: `reservation:${requestId}:${line.title._id}`,
       });
     }
+    await ctx.db.patch(invited.invite._id, {
+      usedAt: Date.now(),
+      schoolRequestId: requestId,
+    });
     return { kind: "submitted", reference };
   },
 });

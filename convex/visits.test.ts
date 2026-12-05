@@ -91,14 +91,20 @@ function visitArgs({
 
 async function submitRequest(
   t: StaffTest["t"],
+  asStaff: StaffTest["asStaff"],
+  schoolId: Id<"schools">,
   quantity: number,
   contactName: string,
 ) {
+  const invite = await asStaff.mutation(api.schoolRequestInvites.create, {
+    schoolId,
+  });
   return await t.mutation(internal.schoolRequests.internalSubmit, {
     schoolName: "Joy School",
     address: "1 Main Street",
     contactName,
     email: `${contactName.toLocaleLowerCase()}@example.com`,
+    inviteToken: invite.token,
     lines: [{ isbn: "9780000000001", quantity }],
   });
 }
@@ -188,7 +194,7 @@ describe("visits", () => {
     const schoolId = await createSchool(asStaff);
     const readerId = await createPerson(asStaff, "Pat Reader");
     const titleId = await createTitle(asStaff, 10);
-    await submitRequest(t, 6, "Pat");
+    await submitRequest(t, asStaff, schoolId, 6, "Pat");
 
     const visitId = await asStaff.mutation(
       api.visits.saveVisit,
@@ -227,8 +233,8 @@ describe("visits", () => {
     const schoolId = await createSchool(asStaff);
     const readerId = await createPerson(asStaff, "Pat Reader");
     const titleId = await createTitle(asStaff, 10);
-    await submitRequest(t, 2, "Pat");
-    await submitRequest(t, 2, "Sam");
+    await submitRequest(t, asStaff, schoolId, 2, "Pat");
+    await submitRequest(t, asStaff, schoolId, 2, "Sam");
 
     const visitId = await asStaff.mutation(
       api.visits.saveVisit,
@@ -320,7 +326,7 @@ describe("visits", () => {
     const schoolId = await createSchool(asStaff);
     const readerId = await createPerson(asStaff, "Pat Reader");
     const titleId = await createTitle(asStaff, 10);
-    await submitRequest(t, 6, "Pat");
+    await submitRequest(t, asStaff, schoolId, 6, "Pat");
     const visitId = await asStaff.mutation(
       api.visits.saveVisit,
       visitArgs({
@@ -354,7 +360,7 @@ describe("visits", () => {
     const schoolId = await createSchool(asStaff);
     const readerId = await createPerson(asStaff, "Pat Reader");
     const titleId = await createTitle(asStaff, 10);
-    await submitRequest(t, 6, "Pat");
+    await submitRequest(t, asStaff, schoolId, 6, "Pat");
     const firstArgs = visitArgs({
       schoolId,
       readerPersonIds: [readerId],
@@ -419,7 +425,7 @@ describe("visits", () => {
     const schoolId = await createSchool(asStaff);
     const readerId = await createPerson(asStaff, "Pat Reader");
     const titleId = await createTitle(asStaff, 10);
-    await submitRequest(t, 4, "Pat");
+    await submitRequest(t, asStaff, schoolId, 4, "Pat");
     const visitId = await asStaff.mutation(
       api.visits.saveVisit,
       visitArgs({
@@ -452,7 +458,7 @@ describe("visits", () => {
     const schoolId = await createSchool(asStaff);
     const readerId = await createPerson(asStaff, "Pat Reader");
     const titleId = await createTitle(asStaff, 10);
-    await submitRequest(t, 6, "Pat");
+    await submitRequest(t, asStaff, schoolId, 6, "Pat");
     const firstArgs = visitArgs({
       schoolId,
       readerPersonIds: [readerId],
@@ -490,7 +496,7 @@ describe("visits", () => {
       const schoolId = await createSchool(asStaff);
       const readerId = await createPerson(asStaff, "Pat Reader");
       const titleId = await createTitle(asStaff, 10);
-      await submitRequest(t, 6, "Pat");
+      await submitRequest(t, asStaff, schoolId, 6, "Pat");
       const [request] = await asStaff.query(api.schoolRequests.listActive, {});
       const requestId = request._id;
       const args = visitArgs({
@@ -539,7 +545,7 @@ describe("visits", () => {
     const schoolId = await createSchool(asStaff);
     const readerId = await createPerson(asStaff, "Pat Reader");
     const titleId = await createTitle(asStaff, 10);
-    await submitRequest(t, 6, "Pat");
+    await submitRequest(t, asStaff, schoolId, 6, "Pat");
     const firstArgs = visitArgs({
       schoolId,
       readerPersonIds: [readerId],
@@ -586,7 +592,7 @@ describe("visits", () => {
     const schoolId = await createSchool(asStaff);
     const readerId = await createPerson(asStaff, "Pat Reader");
     const titleId = await createTitle(asStaff, 10);
-    await submitRequest(t, 6, "Pat");
+    await submitRequest(t, asStaff, schoolId, 6, "Pat");
     const firstArgs = visitArgs({
       schoolId,
       readerPersonIds: [readerId],
@@ -597,7 +603,7 @@ describe("visits", () => {
     const firstReservationId = (
       await t.run(async (ctx) => ctx.db.query("reservations").collect())
     )[0]?._id;
-    await submitRequest(t, 2, "Sam");
+    await submitRequest(t, asStaff, schoolId, 2, "Sam");
 
     await asStaff.mutation(api.visits.saveVisit, {
       ...firstArgs,
@@ -645,7 +651,7 @@ describe("visits", () => {
     const schoolId = await createSchool(asStaff);
     const readerId = await createPerson(asStaff, "Pat Reader");
     const titleId = await createTitle(asStaff, 10);
-    await submitRequest(t, 6, "Pat");
+    await submitRequest(t, asStaff, schoolId, 6, "Pat");
     const args = visitArgs({
       schoolId,
       readerPersonIds: [readerId],
@@ -720,7 +726,7 @@ describe("visits", () => {
     const readerId = await createPerson(asStaff, "Pat Reader");
     const replacementReaderId = await createPerson(asStaff, "Sam Reader");
     const titleId = await createTitle(asStaff, 10);
-    await submitRequest(t, 6, "Pat");
+    await submitRequest(t, asStaff, schoolId, 6, "Pat");
     const args = visitArgs({
       schoolId,
       readerPersonIds: [readerId],
@@ -750,7 +756,7 @@ describe("visits", () => {
     const schoolId = await createSchool(asStaff);
     const readerId = await createPerson(asStaff, "Pat Reader");
     const titleId = await createTitle(asStaff, 10);
-    await submitRequest(t, 6, "Pat");
+    await submitRequest(t, asStaff, schoolId, 6, "Pat");
     const [request] = await asStaff.query(api.schoolRequests.listActive, {});
     const args = visitArgs({
       schoolId, readerPersonIds: [readerId], titleId, donatedQuantity: 4,
@@ -760,7 +766,7 @@ describe("visits", () => {
     await asStaff.mutation(api.schoolRequests.resolveRequest, {
       requestId: request._id, resolution: "cancelled",
     });
-    await submitRequest(t, 2, "Sam");
+    await submitRequest(t, asStaff, schoolId, 2, "Sam");
     await asStaff.mutation(api.visits.saveVisit, { ...args, visitId });
     const after = await asStaff.query(api.visits.getVisit, { visitId });
     expect(after?.books[0]).toEqual(expect.objectContaining({

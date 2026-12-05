@@ -54,6 +54,10 @@ _Avoid_: Edit, override, manual count
 A school's claim for one or more titles, submitted without a staff account.
 _Avoid_: Order, application, booking
 
+**School request invitation**:
+A staff-minted, single-use link that lets one school reserve copies. Without a valid invitation, the public list stays empty and submit does not reserve.
+_Avoid_: Access code, magic link, coupon
+
 **Reservation**:
 One title line of a school request: a claim on copies.
 _Avoid_: Hold, allocation, line item

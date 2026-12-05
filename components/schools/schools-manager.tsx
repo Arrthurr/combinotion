@@ -46,8 +46,14 @@ function SchoolCard({
   const contacts = useQuery(api.schools.listContacts, {
     schoolId: school._id,
   });
+  const invites = useQuery(api.schoolRequestInvites.listForSchool, {
+    schoolId: school._id,
+  });
   const addContact = useMutation(api.schools.addContact);
+  const createInvite = useMutation(api.schoolRequestInvites.create);
+  const revokeInvite = useMutation(api.schoolRequestInvites.revoke);
   const [status, setStatus] = useState("");
+  const [invitePath, setInvitePath] = useState("");
 
   async function attach(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -91,6 +97,71 @@ function SchoolCard({
             ))}
           </ul>
         )}
+      </div>
+      <div>
+        <h4>Request invitation</h4>
+        {invites === undefined ? (
+          <p className="muted">Loading invitations…</p>
+        ) : invites.filter((invite) => invite.state === "valid").length === 0 ? (
+          <p className="muted">No unused invitation.</p>
+        ) : (
+          <ul>
+            {invites
+              .filter((invite) => invite.state === "valid")
+              .map((invite) => (
+                <li key={invite.inviteId}>
+                  Expires {new Date(invite.expiresAt).toLocaleDateString()}{" "}
+                  <button
+                    className="button"
+                    type="button"
+                    onClick={async () => {
+                      setStatus("Revoking invitation…");
+                      try {
+                        await revokeInvite({ inviteId: invite.inviteId });
+                        setInvitePath("");
+                        setStatus("Invitation revoked.");
+                      } catch (error) {
+                        setStatus(
+                          error instanceof Error
+                            ? error.message
+                            : "Could not revoke invitation.",
+                        );
+                      }
+                    }}
+                  >
+                    Revoke
+                  </button>
+                </li>
+              ))}
+          </ul>
+        )}
+        <button
+          className="button"
+          type="button"
+          onClick={async () => {
+            setStatus("Creating invitation…");
+            try {
+              const created = await createInvite({ schoolId: school._id });
+              const origin = window.location.origin;
+              setInvitePath(`${origin}${created.path}`);
+              setStatus("Invitation created.");
+            } catch (error) {
+              setStatus(
+                error instanceof Error
+                  ? error.message
+                  : "Could not create invitation.",
+              );
+            }
+          }}
+        >
+          Create invitation
+        </button>
+        {invitePath ? (
+          <label>
+            Invitation link
+            <input readOnly value={invitePath} />
+          </label>
+        ) : null}
       </div>
       <form className="row" onSubmit={attach}>
         <label>

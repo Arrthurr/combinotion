@@ -12,6 +12,7 @@ it("allows raw public Convex registration only for the two deliberately public q
   const publicQueries = new Map([
     ["../convex/titles.ts", "listRequestable"],
     ["../convex/orgSettings.ts", "publicRequestGate"],
+    ["../convex/schoolRequestInvites.ts", "publicPreview"],
   ]);
   const registrations: string[] = [];
   const violations: string[] = [];
@@ -57,6 +58,7 @@ it("allows raw public Convex registration only for the two deliberately public q
   expect(violations).toEqual([]);
   expect(registrations.sort()).toEqual([
     "../convex/orgSettings.ts:publicRequestGate",
+    "../convex/schoolRequestInvites.ts:publicPreview",
     "../convex/titles.ts:listRequestable",
   ]);
 });

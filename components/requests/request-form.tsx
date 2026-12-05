@@ -14,9 +14,15 @@ function responseField(body: unknown, field: "error" | "reference") {
 export function RequestForm({
   titles,
   allowUnconfiguredEntry = false,
+  schoolName,
+  schoolAddress,
+  inviteToken,
 }: {
   titles: RequestableTitle[];
   allowUnconfiguredEntry?: boolean;
+  schoolName?: string;
+  schoolAddress?: string;
+  inviteToken?: string;
 }) {
   const [status, setStatus] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -53,12 +59,13 @@ export function RequestForm({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          schoolName: String(form.get("schoolName") ?? ""),
-          address: String(form.get("address") ?? ""),
+          schoolName: schoolName ?? String(form.get("schoolName") ?? ""),
+          address: schoolAddress ?? String(form.get("address") ?? ""),
           contactName: String(form.get("contactName") ?? ""),
           email: String(form.get("email") ?? ""),
           website: String(form.get("website") ?? ""),
           lines,
+          ...(inviteToken ? { inviteToken } : {}),
           ...(idempotencyKey ? { idempotencyKey } : {}),
         }),
       });
@@ -91,14 +98,18 @@ export function RequestForm({
 
   return (
     <form className="card stack" onSubmit={submit}>
-      <label>
-        School name
-        <input required name="schoolName" />
-      </label>
-      <label>
-        School address
-        <textarea required name="address" />
-      </label>
+      {schoolName ? <p>{schoolName}</p> : (
+        <label>
+          School name
+          <input required name="schoolName" />
+        </label>
+      )}
+      {schoolAddress ? null : (
+        <label>
+          School address
+          <textarea required name="address" />
+        </label>
+      )}
       <label>
         Contact name
         <input required name="contactName" />

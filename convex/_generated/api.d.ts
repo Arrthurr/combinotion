@@ -28,6 +28,7 @@ import type * as orgSettings from "../orgSettings.js";
 import type * as people from "../people.js";
 import type * as reports from "../reports.js";
 import type * as reviews from "../reviews.js";
+import type * as schoolRequestInvites from "../schoolRequestInvites.js";
 import type * as schoolRequests from "../schoolRequests.js";
 import type * as schools from "../schools.js";
 import type * as staff from "../staff.js";
@@ -64,6 +65,7 @@ declare const fullApi: ApiFromModules<{
   people: typeof people;
   reports: typeof reports;
   reviews: typeof reviews;
+  schoolRequestInvites: typeof schoolRequestInvites;
   schoolRequests: typeof schoolRequests;
   schools: typeof schools;
   staff: typeof staff;

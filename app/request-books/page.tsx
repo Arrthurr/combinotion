@@ -8,17 +8,33 @@ import { publicRequestsHoldMessage } from "@/lib/domain/orgSettings";
 
 export const dynamic = "force-dynamic";
 
-async function RequestableBooks() {
+async function RequestableBooks({ inviteToken }: { inviteToken?: string }) {
   const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
   let titles: RequestableTitle[] = [];
   let holdMessage: string | undefined;
+  let schoolName: string | undefined;
+  let schoolAddress: string | undefined;
+  let invitationInvalid = !inviteToken;
   if (convexUrl) {
     try {
       const client = new ConvexHttpClient(convexUrl);
       const gate = await client.query(api.orgSettings.publicRequestGate, {});
       holdMessage = publicRequestsHoldMessage(gate.publicRequests);
       if (holdMessage === undefined) {
-        titles = await client.query(api.titles.listRequestable, {});
+        const preview = inviteToken
+          ? await client.query(api.schoolRequestInvites.publicPreview, {
+              token: inviteToken,
+            })
+          : { kind: "invalid" as const };
+        if (preview.kind !== "valid") {
+          invitationInvalid = true;
+        } else {
+          schoolName = preview.schoolName;
+          schoolAddress = preview.schoolAddress;
+          titles = await client.query(api.titles.listRequestable, {
+            inviteToken,
+          });
+        }
       }
     } catch {
       titles = [];
@@ -29,6 +45,10 @@ async function RequestableBooks() {
     <RequestableTitleList
       titles={titles}
       holdMessage={holdMessage}
+      schoolName={schoolName}
+      schoolAddress={schoolAddress}
+      invitationInvalid={invitationInvalid}
+      inviteToken={inviteToken}
       allowUnconfiguredEntry={
         !convexUrl && process.env.NEXT_PUBLIC_E2E_UNCONFIGURED_REQUESTS === "1"
       }
@@ -36,7 +56,13 @@ async function RequestableBooks() {
   );
 }
 
-export default function RequestBooksPage() {
+export default async function RequestBooksPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ invite?: string }>;
+}) {
+  const { invite } = await searchParams;
+  const inviteToken = invite?.trim() || undefined;
   return (
     <main id="content" className="request-page stack">
       <nav className="public-nav" aria-label="Request page navigation">
@@ -46,12 +72,8 @@ export default function RequestBooksPage() {
         </span>
       </nav>
       <div className="page-intro">
-        <p className="eyebrow">For Arizona schools</p>
         <h1>Request books</h1>
-        <p>
-          Choose from the titles currently on our shelves. Submitting a request
-          reserves copies for your school.
-        </p>
+        {inviteToken ? <p>Submitting reserves copies for your school.</p> : null}
       </div>
       <Suspense
         fallback={
@@ -60,7 +82,7 @@ export default function RequestBooksPage() {
           </p>
         }
       >
-        <RequestableBooks />
+        <RequestableBooks inviteToken={inviteToken} />
       </Suspense>
     </main>
   );

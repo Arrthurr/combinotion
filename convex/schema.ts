@@ -45,6 +45,18 @@ export default defineSchema({
     clientKey: v.string(),
     attempts: v.array(v.number()),
   }).index("by_clientKey", ["clientKey"]),
+  schoolRequestInvites: defineTable({
+    schoolId: v.id("schools"),
+    tokenHash: v.string(),
+    createdAt: v.number(),
+    expiresAt: v.number(),
+    createdByClerkId: v.string(),
+    usedAt: v.optional(v.number()),
+    revokedAt: v.optional(v.number()),
+    schoolRequestId: v.optional(v.id("schoolRequests")),
+  })
+    .index("by_tokenHash", ["tokenHash"])
+    .index("by_school_created", ["schoolId", "createdAt"]),
   reservations: defineTable({
     titleId: v.id("titles"),
     schoolRequestId: v.id("schoolRequests"),

@@ -11,6 +11,7 @@ import { findTitleByIsbn } from "./lib/catalog";
 import { required } from "./lib/validation";
 import { isPublicRequestsOpen, orgThreshold } from "../lib/domain/orgSettings";
 import { loadOrgSettings } from "./orgSettings";
+import { findValidSchoolRequestInvite } from "./schoolRequestInvites";
 import { outstandingQuantity } from "../lib/domain/orders";
 import type { OrderStatus } from "../lib/domain/types";
 import { titleParticipation } from "../lib/domain/visits";
@@ -377,11 +378,17 @@ export const listTitles = staffQuery({
 });
 
 export const listRequestable = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { inviteToken: v.optional(v.string()) },
+  handler: async (ctx, { inviteToken }) => {
     if (!isPublicRequestsOpen(await loadOrgSettings(ctx))) {
       return [];
     }
+    const invited = await findValidSchoolRequestInvite(
+      ctx,
+      inviteToken,
+      Date.now(),
+    );
+    if (!invited) return [];
     return projectRequestable(await ctx.db.query("titles").collect());
   },
 });

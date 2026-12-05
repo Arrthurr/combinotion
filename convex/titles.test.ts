@@ -76,7 +76,23 @@ describe("staff titles", () => {
       });
     });
     const requestable = await t.query(api.titles.listRequestable, {});
-    expect(requestable).toEqual([
+    expect(requestable).toEqual([]);
+    const asStaff = t.withIdentity({ subject: "staff_1" });
+    await t.mutation(internal.staff.seedStaff, {
+      clerkId: "staff_1",
+      email: "coo@example.com",
+    });
+    const schoolId = await asStaff.mutation(api.schools.createSchool, {
+      name: "Joy School",
+      address: "1 Main Street",
+    });
+    const invite = await asStaff.mutation(api.schoolRequestInvites.create, {
+      schoolId,
+    });
+    const invited = await t.query(api.titles.listRequestable, {
+      inviteToken: invite.token,
+    });
+    expect(invited).toEqual([
       {
         title: "Book",
         author: "Ann",
@@ -158,7 +174,23 @@ describe("staff titles", () => {
         reorderNeeded: false,
       });
     });
-    expect(await t.query(api.titles.listRequestable, {})).toEqual([
+    await t.mutation(internal.staff.seedStaff, {
+      clerkId: "staff_1",
+      email: "coo@example.com",
+    });
+    const asStaff = t.withIdentity({ subject: "staff_1" });
+    const schoolId = await asStaff.mutation(api.schools.createSchool, {
+      name: "Joy School",
+      address: "1 Main Street",
+    });
+    const invite = await asStaff.mutation(api.schoolRequestInvites.create, {
+      schoolId,
+    });
+    expect(
+      await t.query(api.titles.listRequestable, {
+        inviteToken: invite.token,
+      }),
+    ).toEqual([
       {
         title: "Wild Greens, Beautiful Girl",
         author: "Erica Lee Schlaikjer",
@@ -201,11 +233,15 @@ describe("staff titles", () => {
       lowStockThreshold: 15,
       publicRequests: { kind: "open" },
     });
+    const invite = await asStaff.mutation(api.schoolRequestInvites.create, {
+      schoolId,
+    });
     await t.mutation(internal.schoolRequests.internalSubmit, {
       schoolName: "Joy School",
       address: "1 Main Street",
       contactName: "Pat Reader",
       email: "pat@example.com",
+      inviteToken: invite.token,
       lines: [{ isbn: "9780000000001", quantity: 2 }],
     });
     const orderId = await asStaff.mutation(api.orders.createOrder, {

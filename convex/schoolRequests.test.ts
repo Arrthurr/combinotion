@@ -19,10 +19,22 @@ async function createStaffTest() {
       publicRequests: { kind: "open" },
     });
   });
-  return {
-    t,
-    asStaff: t.withIdentity({ subject: "staff_1" }),
-  };
+  const asStaff = t.withIdentity({ subject: "staff_1" });
+  const schoolId = await asStaff.mutation(api.schools.createSchool, {
+    name: "Joy School",
+    address: "1 Main Street",
+  });
+  return { t, asStaff, schoolId };
+}
+
+async function mintInvite(
+  asStaff: Awaited<ReturnType<typeof createStaffTest>>["asStaff"],
+  schoolId: Awaited<ReturnType<typeof createStaffTest>>["schoolId"],
+) {
+  const created = await asStaff.mutation(api.schoolRequestInvites.create, {
+    schoolId,
+  });
+  return created.token;
 }
 
 async function insertTitle(
@@ -55,20 +67,25 @@ function requestArgs({
   quantity = 1,
   schoolName = "Joy School",
   address = "1 Main Street",
+  inviteToken,
   idempotencyKey,
+  email = "pat@example.com",
 }: {
   isbn?: string;
   quantity?: number;
   schoolName?: string;
   address?: string;
+  inviteToken?: string;
   idempotencyKey?: string;
+  email?: string;
 } = {}) {
   return {
     schoolName,
     address,
     contactName: "Pat Reader",
-    email: "pat@example.com",
+    email,
     lines: [{ isbn, quantity }],
+    ...(inviteToken === undefined ? {} : { inviteToken }),
     ...(idempotencyKey === undefined ? {} : { idempotencyKey }),
   };
 }
@@ -90,12 +107,36 @@ describe("school requests", () => {
     });
   });
 
+  it("rejects submit and hides titles without a valid invitation", async () => {
+    const { t, asStaff, schoolId } = await createStaffTest();
+    await insertTitle(t);
+    expect(await t.query(api.titles.listRequestable, {})).toEqual([]);
+    await expect(
+      t.mutation(internal.schoolRequests.internalSubmit, requestArgs()),
+    ).resolves.toEqual({ kind: "invalidInvite" });
+    const token = await mintInvite(asStaff, schoolId);
+    expect(await t.query(api.titles.listRequestable, { inviteToken: token })).toEqual(
+      [
+        {
+          title: "Book 1",
+          author: "Ann",
+          isbn: "1",
+          availableQuantity: 10,
+        },
+      ],
+    );
+  });
+
   it("matches a hyphenated request ISBN to a digit-only catalog ISBN", async () => {
-    const { t } = await createStaffTest();
+    const { t, asStaff, schoolId } = await createStaffTest();
     await insertTitle(t, { isbn: "9780823456386", quantityOnHand: 4 });
     const result = await t.mutation(
       internal.schoolRequests.internalSubmit,
-      requestArgs({ isbn: "978-0823456386", quantity: 1 }),
+      requestArgs({
+        isbn: "978-0823456386",
+        quantity: 1,
+        inviteToken: await mintInvite(asStaff, schoolId),
+      }),
     );
     expect(result).toEqual({
       kind: "submitted",
@@ -106,11 +147,15 @@ describe("school requests", () => {
   });
 
   it("matches a digit-only request ISBN to a hyphenated catalog ISBN", async () => {
-    const { t } = await createStaffTest();
+    const { t, asStaff, schoolId } = await createStaffTest();
     await insertTitle(t, { isbn: "978-0823456386", quantityOnHand: 4 });
     const result = await t.mutation(
       internal.schoolRequests.internalSubmit,
-      requestArgs({ isbn: "9780823456386", quantity: 1 }),
+      requestArgs({
+        isbn: "9780823456386",
+        quantity: 1,
+        inviteToken: await mintInvite(asStaff, schoolId),
+      }),
     );
     expect(result).toEqual({
       kind: "submitted",
@@ -121,7 +166,7 @@ describe("school requests", () => {
   });
 
   it("treats hyphenated and digit ISBNs as the same request line", async () => {
-    const { t } = await createStaffTest();
+    const { t, asStaff, schoolId } = await createStaffTest();
     await insertTitle(t, { isbn: "9780823456386", quantityOnHand: 4 });
     await expect(
       t.mutation(internal.schoolRequests.internalSubmit, {
@@ -129,6 +174,7 @@ describe("school requests", () => {
         address: "1 Main Street",
         contactName: "Pat Reader",
         email: "pat@example.com",
+        inviteToken: await mintInvite(asStaff, schoolId),
         lines: [
           { isbn: "978-0823456386", quantity: 1 },
           { isbn: "9780823456386", quantity: 1 },
@@ -138,11 +184,14 @@ describe("school requests", () => {
   });
 
   it("reserves copies and restores availability when declined", async () => {
-    const { t, asStaff } = await createStaffTest();
+    const { t, asStaff, schoolId } = await createStaffTest();
     const titleId = await insertTitle(t, { notes: "Private note" });
     const result = await t.mutation(
       internal.schoolRequests.internalSubmit,
-      requestArgs({ quantity: 6 }),
+      requestArgs({
+        quantity: 6,
+        inviteToken: await mintInvite(asStaff, schoolId),
+      }),
     );
     expect(result).toEqual({
       kind: "submitted",
@@ -156,7 +205,12 @@ describe("school requests", () => {
         activeReservedQuantity: 6,
       }),
     );
-    expect(await t.query(api.titles.listRequestable, {})).toEqual([
+    const remainingToken = await mintInvite(asStaff, schoolId);
+    expect(
+      await t.query(api.titles.listRequestable, {
+        inviteToken: remainingToken,
+      }),
+    ).toEqual([
       {
         title: "Book 1",
         author: "Ann",
@@ -178,7 +232,11 @@ describe("school requests", () => {
         activeReservedQuantity: 0,
       }),
     );
-    expect(await t.query(api.titles.listRequestable, {})).toEqual([
+    expect(
+      await t.query(api.titles.listRequestable, {
+        inviteToken: remainingToken,
+      }),
+    ).toEqual([
       {
         title: "Book 1",
         author: "Ann",
@@ -189,11 +247,14 @@ describe("school requests", () => {
   });
 
   it("accepts the remaining four copies and rejects over-reservation", async () => {
-    const { t } = await createStaffTest();
+    const { t, asStaff, schoolId } = await createStaffTest();
     const titleId = await insertTitle(t);
     await t.mutation(
       internal.schoolRequests.internalSubmit,
-      requestArgs({ quantity: 6 }),
+      requestArgs({
+        quantity: 6,
+        inviteToken: await mintInvite(asStaff, schoolId),
+      }),
     );
     await t.mutation(
       internal.schoolRequests.internalSubmit,
@@ -201,6 +262,7 @@ describe("school requests", () => {
         quantity: 4,
         schoolName: "Second School",
         address: "2 Main Street",
+        inviteToken: await mintInvite(asStaff, schoolId),
       }),
     );
     await expect(
@@ -210,6 +272,7 @@ describe("school requests", () => {
           quantity: 1,
           schoolName: "Third School",
           address: "3 Main Street",
+          inviteToken: await mintInvite(asStaff, schoolId),
         }),
       ),
     ).resolves.toEqual({ kind: "copiesUnavailable" });
@@ -223,22 +286,15 @@ describe("school requests", () => {
     );
   });
 
-  it("attaches an exact normalized school match", async () => {
-    const { t, asStaff } = await createStaffTest();
+  it("attaches the invited school even when typed details differ", async () => {
+    const { t, asStaff, schoolId } = await createStaffTest();
     await insertTitle(t);
-    const schoolId = await t.run(async (ctx) =>
-      ctx.db.insert("schools", {
-        name: "Joy School",
-        normalizedName: "joy school",
-        address: "1 Main Street",
-        normalizedAddress: "1 main street",
-      }),
-    );
     await t.mutation(
       internal.schoolRequests.internalSubmit,
       requestArgs({
-        schoolName: "  JOY   SCHOOL ",
-        address: " 1 MAIN STREET ",
+        schoolName: "Unknown School",
+        address: "8 Oak Street",
+        inviteToken: await mintInvite(asStaff, schoolId),
       }),
     );
 
@@ -246,64 +302,41 @@ describe("school requests", () => {
     expect(active[0]).toEqual(
       expect.objectContaining({
         schoolId,
+        schoolName: "Joy School",
+        schoolAddress: "1 Main Street",
         matchStatus: "attached",
       }),
     );
+    expect(await asStaff.query(api.schoolRequests.listExceptions, {})).toEqual(
+      [],
+    );
   });
 
-  it("lists a name-only match as an ambiguous exception", async () => {
-    const { t, asStaff } = await createStaffTest();
+  it("refuses a second submit with a used invitation", async () => {
+    const { t, asStaff, schoolId } = await createStaffTest();
     await insertTitle(t);
-    await t.run(async (ctx) =>
-      ctx.db.insert("schools", {
-        name: "Joy School",
-        normalizedName: "joy school",
-        address: "1 Main Street",
-        normalizedAddress: "1 main street",
-      }),
-    );
+    const inviteToken = await mintInvite(asStaff, schoolId);
     await t.mutation(
       internal.schoolRequests.internalSubmit,
-      requestArgs({ address: "99 Other Street" }),
+      requestArgs({ inviteToken }),
     );
-
-    const exceptions = await asStaff.query(
-      api.schoolRequests.listExceptions,
-      {},
-    );
-    expect(exceptions).toHaveLength(1);
-    expect(exceptions[0].matchStatus).toBe("ambiguous");
-    await t.mutation(
-      internal.schoolRequests.internalSubmit,
-      requestArgs({ schoolName: "Unknown School", address: "8 Oak Street" }),
-    );
-    const again = await asStaff.query(api.schoolRequests.listExceptions, {});
-    expect(again.map((request) => request.matchStatus)).toEqual([
-      "ambiguous",
-      "unmatched",
-    ]);
-    expect(await asStaff.query(api.schools.listSchools, {})).toHaveLength(1);
-    expect(await asStaff.query(api.people.listPeople, {})).toHaveLength(0);
-    const contacts = await t.run((ctx) =>
-      ctx.db.query("schoolContacts").collect(),
-    );
-    expect(contacts).toHaveLength(0);
+    await expect(
+      t.mutation(
+        internal.schoolRequests.internalSubmit,
+        requestArgs({ inviteToken, email: "other@example.com" }),
+      ),
+    ).resolves.toEqual({ kind: "invalidInvite" });
   });
 
   it("lists an attached request when its reservation is in shortage", async () => {
-    const { t, asStaff } = await createStaffTest();
+    const { t, asStaff, schoolId } = await createStaffTest();
     const titleId = await insertTitle(t);
-    await t.run(async (ctx) =>
-      ctx.db.insert("schools", {
-        name: "Joy School",
-        normalizedName: "joy school",
-        address: "1 Main Street",
-        normalizedAddress: "1 main street",
-      }),
-    );
     await t.mutation(
       internal.schoolRequests.internalSubmit,
-      requestArgs({ quantity: 6 }),
+      requestArgs({
+        quantity: 6,
+        inviteToken: await mintInvite(asStaff, schoolId),
+      }),
     );
     await t.run(async (ctx) => {
       await ctx.db.patch(titleId, { quantityOnHand: 4 });
@@ -324,11 +357,14 @@ describe("school requests", () => {
   });
 
   it("cancels a request and releases its reservations", async () => {
-    const { t, asStaff } = await createStaffTest();
+    const { t, asStaff, schoolId } = await createStaffTest();
     const titleId = await insertTitle(t);
     await t.mutation(
       internal.schoolRequests.internalSubmit,
-      requestArgs({ quantity: 3 }),
+      requestArgs({
+        quantity: 3,
+        inviteToken: await mintInvite(asStaff, schoolId),
+      }),
     );
     const active = await asStaff.query(api.schoolRequests.listActive, {});
     await asStaff.mutation(api.schoolRequests.resolveRequest, {
@@ -349,11 +385,12 @@ describe("school requests", () => {
   });
 
   it("does not double-reserve a repeated idempotency key", async () => {
-    const { t } = await createStaffTest();
+    const { t, asStaff, schoolId } = await createStaffTest();
     const titleId = await insertTitle(t);
     const args = requestArgs({
       quantity: 2,
       idempotencyKey: "request-key",
+      inviteToken: await mintInvite(asStaff, schoolId),
     });
     const first = await t.mutation(
       internal.schoolRequests.internalSubmit,
@@ -385,7 +422,19 @@ describe("school requests", () => {
       });
     });
     await insertTitle(t);
-    await t.mutation(internal.schoolRequests.internalSubmit, requestArgs());
+    await t.mutation(internal.staff.seedStaff, {
+      clerkId: "staff_1",
+      email: "coo@example.com",
+    });
+    const asStaff = t.withIdentity({ subject: "staff_1" });
+    const schoolId = await asStaff.mutation(api.schools.createSchool, {
+      name: "Joy School",
+      address: "1 Main Street",
+    });
+    await t.mutation(
+      internal.schoolRequests.internalSubmit,
+      requestArgs({ inviteToken: await mintInvite(asStaff, schoolId) }),
+    );
     const requests = await t.run(async (ctx) =>
       ctx.db.query("schoolRequests").collect(),
     );
@@ -450,19 +499,23 @@ describe("school requests", () => {
 
   it("rejects repeated HTTP submissions from one email without blocking another", async () => {
     vi.stubEnv("SCHOOL_REQUEST_SHARED_SECRET", "secret");
-    const { t } = await createStaffTest();
+    const { t, asStaff, schoolId } = await createStaffTest();
     await insertTitle(t, { quantityOnHand: 20 });
     const headers = {
       "content-type": "application/json",
       "x-school-request-secret": "secret",
     };
-    const body = requestArgs({ quantity: 1 });
 
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const allowed = await t.fetch("/school-requests", {
         method: "POST",
         headers,
-        body: JSON.stringify(body),
+        body: JSON.stringify(
+          requestArgs({
+            quantity: 1,
+            inviteToken: await mintInvite(asStaff, schoolId),
+          }),
+        ),
       });
       expect(allowed.status).toBe(201);
     }
@@ -470,7 +523,12 @@ describe("school requests", () => {
     const limited = await t.fetch("/school-requests", {
       method: "POST",
       headers,
-      body: JSON.stringify(body),
+      body: JSON.stringify(
+        requestArgs({
+          quantity: 1,
+          inviteToken: await mintInvite(asStaff, schoolId),
+        }),
+      ),
     });
     expect(limited.status).toBe(429);
     expect(limited.headers.get("Retry-After")).toMatch(/^[1-9]\d*$/);
@@ -481,10 +539,13 @@ describe("school requests", () => {
     const otherEmail = await t.fetch("/school-requests", {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        ...requestArgs({ quantity: 1 }),
-        email: "other@example.com",
-      }),
+      body: JSON.stringify(
+        requestArgs({
+          quantity: 1,
+          email: "other@example.com",
+          inviteToken: await mintInvite(asStaff, schoolId),
+        }),
+      ),
     });
     expect(otherEmail.status).toBe(201);
 
@@ -495,9 +556,11 @@ describe("school requests", () => {
   });
 
   it("keeps the anonymous title projection minimal", async () => {
-    const { t } = await createStaffTest();
+    const { t, asStaff, schoolId } = await createStaffTest();
     await insertTitle(t, { notes: "Private note" });
-    const requestable = await t.query(api.titles.listRequestable, {});
+    const requestable = await t.query(api.titles.listRequestable, {
+      inviteToken: await mintInvite(asStaff, schoolId),
+    });
     expect(requestable).toEqual([
       {
         title: "Book 1",
